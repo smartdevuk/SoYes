@@ -1,0 +1,8 @@
+node_modules/
+web/app*
+web/*.woff2
+*.syso
+out/
+*.log
+.DS_Store
+__pycache__/
