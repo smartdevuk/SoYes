@@ -1,4 +1,4 @@
-"""Build a self-contained Windows x64 ZIP using Go, npm, and Python."""
+"""Build the SoYes Windows x64 ZIP and setup executable."""
 from hashlib import sha256
 from pathlib import Path
 import os
@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import zipfile
 import re
+import sys
 
 os.chdir(Path(__file__).resolve().parents[1])
 version = json.loads(Path('package.json').read_text())['version']
@@ -49,7 +50,11 @@ with zipfile.ZipFile(package, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
                        (Path('NOTICES.txt'), 'Third-party notices.txt')]:
         data = file.read_bytes()
         if name.endswith('.txt'):
-            data = data.decode('utf8').replace('\r\n','\n').replace('\n','\r\n').encode('utf-8-sig')
+            text = data.decode('utf8').replace('\r\n','\n')
+            if file.name == 'GUIDE.md':
+                # Keep the portable guide free of setup-only steps and preserve the 0.1.0 ZIP.
+                text = text[:text.index('## Install on Windows')] + text[text.index('## Connect speakers'):]
+            data = text.replace('\n','\r\n').encode('utf-8-sig')
         info = zipfile.ZipInfo(name, (2026,12,12,0,0,0))
         info.compress_type = zipfile.ZIP_DEFLATED
         info.create_system = 0
@@ -59,4 +64,4 @@ with zipfile.ZipFile(package) as z:
     assert z.testzip() is None and z.read('SoYes.exe') == exe.read_bytes()
 checks = ''.join(sha256(f.read_bytes()).hexdigest() + '  ' + f.name + '\n' for f in [package, exe])
 (downloads/'SHA256SUMS').write_text(checks, encoding='ascii')
-print(checks)
+run(sys.executable, 'tools/installer.py')

@@ -1,5 +1,21 @@
 # Listening with SoYes
 
+## Install on Windows
+
+Download [SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-0.1.0-x64.exe). The installer and application are unsigned previews. Check the SHA-256 of the download against [SHA256SUMS](downloads/SHA256SUMS). From the download directory in PowerShell, run
+
+```powershell
+Get-FileHash .\SoYes-Setup-0.1.0-x64.exe -Algorithm SHA256
+```
+
+Close any running copy of SoYes and run Setup. Choose the optional desktop shortcut if you want one. Setup installs for your account in `%LOCALAPPDATA%\Programs\SoYes`. Launch SoYes from Start. Installation does not require an administrator account or change your firewall settings.
+
+SoYes requires Windows 10 or 11 x64 with Microsoft Edge WebView2. If Setup cannot find WebView2, it will offer to open [Microsoft’s download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Install the Evergreen Runtime and run Setup again.
+
+The [portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-0.1.0-windows-x64.zip) contains the same application. Extract the ZIP and launch **SoYes.exe**. Both editions read the same profile, so you can move from portable to installed without reimporting the library.
+
+To remove an installed copy, close SoYes and select **SoYes → Uninstall** in Windows Settings under **Apps**. Your music, playlists and profile in `%LOCALAPPDATA%\SoYes` remain available. To remove the portable edition, delete the extracted copy.
+
 ## Connect speakers
 
 Open **Speakers**. Discovery runs automatically on the private IPv4 interfaces of your Windows PC. If you know one speaker’s address, type that address in the discovery box and choose **Discover**. The address can be found in your router’s connected device list. SoYes can use it to find the rest of the household.

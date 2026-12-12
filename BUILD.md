@@ -1,17 +1,26 @@
 # Building SoYes
 
-Use Go 1.25.5 or later, Node.js 22 or later with npm and Python 3.11 or later. The build targets Windows amd64 and can run on Windows or Linux without a C compiler. The Windows runtime uses Microsoft Edge WebView2.
+Use Go 1.25.5 or later, Node.js 22 or later with npm, Python 3.11 or later, Pillow with WebP support and [NSIS 3.11](https://nsis.sourceforge.io/) with the amd64 Unicode target. Add `makensis` to PATH. The build can run on Windows or Linux without a C compiler. Installing 7-Zip also enables an independent extraction check.
 
-## Build the portable package
+## Build the portable ZIP and installer
 
-Run in the repository root.
+Run in the repository root, using a Python virtual environment if appropriate.
 
 ```sh
 npm ci
+python3 -m pip install Pillow==13.0.0
 python3 tools/package.py
 ```
 
-On Windows use `py -3` in place of `python3` if necessary. The packaging script bundles the UI, creates Windows resources with go-winres, runs Go tests and builds the executable under out. It writes a ZIP and SHA-256 checksums under downloads. Build and release files are unsigned.
+On Windows use `py -3` in place of `python3` if necessary. The packaging script bundles the UI, creates Windows resources with go-winres, runs Go tests and builds the executable under `out`. It writes the ZIP, setup executable and SHA-256 checksums under `downloads`. Build and release files are unsigned.
+
+To rebuild only the installer from the checked portable ZIP and checksum list, run `python3 tools/installer.py`. This reuses the existing application byte for byte. The native installer source is [SoYes.nsi](tools/windows/SoYes.nsi). The script stages the application, third-party notices and artwork, compiles the installer, checks x64 PE headers and verifies the CRCs of the installer and uninstaller, including a byte-for-byte digest check of embedded files. If 7-Zip is available, it also tests both programs as NSIS archives and compares the extracted application and documents.
+
+## Windows setup checks
+
+Use a disposable Windows 10 or 11 x64 account with WebView2 installed for a live check. Run `py -3 tests/windows_setup.py` as that user. It refuses an existing SoYes profile, installs silently twice to test repair, checks the app checksum, Start menu shortcuts and per-user registry entry, then uninstalls and checks that profile data survived. The test skips other platforms.
+
+For an interactive pass, try an install with the optional desktop shortcut and confirm that closing an in-use instance lets Setup proceed. On a separate test account without WebView2, verify that Setup offers the [Microsoft download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) and exits without copying application files. The runtime check follows [Microsoft’s WebView2 deployment instructions](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution). Silent mode uses `/S` and returns exit code 3 if the runtime is missing.
 
 ## Develop and test
 
