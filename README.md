@@ -1,5 +1,7 @@
 # SoYes
 
+[SoYes website](https://soyes.app/) · [Screenshots](https://soyes.app/#screenshots) · [All downloads](https://soyes.app/#downloads)
+
 **A Windows controller for Sonos and the music on your network.** Pick a room, start a mix and bring in another speaker without leaving your library.
 
 **[Download SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-0.1.0-x64.exe)** · [Portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-0.1.0-windows-x64.zip) · [Checksums](downloads/SHA256SUMS) · [Setup and troubleshooting](GUIDE.md)
