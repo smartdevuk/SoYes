@@ -1,21 +1,51 @@
 # SoYes
 
-[SoYes website](https://soyes.app/) · [Screenshots](https://soyes.app/#screenshots) · [All downloads](https://soyes.app/#downloads)
+[SoYes website](https://soyes.app/) · [Screenshots](https://soyes.app/#screenshots) · [All releases](https://github.com/smartdevuk/SoYes/releases)
+
+Free and open source. [MIT licence](LICENSE) for SoYes code. No SoYes account or subscription is required.
 
 **A Windows controller for Sonos and the music on your network.** Pick a room, start a mix and bring in another speaker without leaving your library.
 
-**[Download SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-0.1.0-x64.exe)** · [Portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-0.1.0-windows-x64.zip) · [Checksums](downloads/SHA256SUMS) · [Setup and troubleshooting](GUIDE.md)
+**[Download SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/releases/download/v0.2.0-preview.1/SoYes-Setup-0.2.0-x64.exe)** · [Portable ZIP](https://github.com/smartdevuk/SoYes/releases/download/v0.2.0-preview.1/SoYes-0.2.0-windows-x64.zip) · [Checksums](downloads/SHA256SUMS) · [Setup and troubleshooting](GUIDE.md)
 
-The 0.1.0 preview supports Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Setup installs for your Windows account, adds a Start menu shortcut and offers an optional desktop shortcut. The installer and application are unsigned.
+The 0.2.0 preview supports Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Setup installs for your Windows account, adds a Start menu shortcut and offers an optional desktop shortcut. The installer and application are unsigned.
 
 [![SoYes playing After Dark, with two rooms linked, six Quick Play mixes, recently played items and the queue](docs/home.png)](docs/home.png)
 
 ### First listen
 
-1. Close SoYes if it’s already running, open **SoYes-Setup-0.1.0-x64.exe** and select **Install**. For the portable edition, extract the ZIP and open **SoYes.exe**. Both editions use the same settings and index.
+1. Close SoYes if it’s already running, open **SoYes-Setup-0.2.0-x64.exe** and select **Install**. For the portable edition, extract the ZIP and open **SoYes.exe**. Both editions use the same settings and index.
 2. Connect to the same private network as your Sonos system. Allow private network access if Windows prompts. You can also choose **This PC** for local listening.
 3. In **Settings → Add music**, paste a folder that opens in File Explorer, for example `\\NAS\Music`. Choose **Save & scan**. Add audiobooks as a separate folder.
 4. Pick a room, check the volume and click a **Quick Play** mix. Right-click it to preview the selection or save it as a playlist.
+
+## A few things to try in 0.2
+
+- **Fit a mix to the time you have.** Pick 20 minutes in Quick Play. SoYes chooses whole songs from your library, shows the total and lets you save the result. See estimated start times in a normal playing queue.
+- **Answer the door.** Press **V** to turn the playing group down for a moment. Press it again to restore just the rooms that still have the quieter levels.
+- **Set up breakfast once.** Save your rooms, volumes, optional music, EQ and sleep timer in a scene. Review the changes before moving rooms or raising levels.
+- **See what’s playing around the house.** Open **Speakers** for separate playback controls, or confirm **Pause all**.
+- **Watch a local video with sound on Sonos.** [Measure the delay by ear](GUIDE.md#video-sync) and hold back the picture. It works with supported files in SoYes. Other video apps keep their own timing.
+
+[![SoYes planning a mix with whole tracks to fit 15 minutes](docs/timed.png)](docs/timed.png)
+
+## Check lip sync in 20 seconds
+
+[Download the timing clip](https://github.com/smartdevuk/SoYes/releases/download/v0.2.0-preview.1/SoYes-Sync-Check.mp4) (1.5 MB, MP4). Open it in **Speakers → Rooms → Sync a local video**. Check the volume first. This replaces the current source. Use **Measure** to estimate how long sound takes to arrive, then play the clip.
+
+The chime should sound as the dot crosses the centre. If the dot gets there first, delay the picture a little more. If you hear the chime first, bring it forward. SoYes remembers the setting for the main room. [How it works and what can affect it](GUIDE.md#video-sync)
+
+[![SoYes playing the timing reference with a room-specific picture delay](docs/film.png)](docs/film.png)
+
+## Listen together
+
+Use **Speakers → Listen together** on a trusted home network. Share a mix or playlist. Friends scan a code and vote from a browser. Only you can put a pick in the Sonos queue. No guest account, app download or hosted room is needed.
+
+Want a kitchen remote? Give a trusted person the separate **Tablet remote** code. Use an iPad, an Android tablet or a phone to see the queue, change tracks and request volume up to your chosen group limit. Leave the computer awake. **Sharing** takes you back to the controls from any page.
+
+[![The responsive tablet remote with now playing, volume, queue and voting](docs/tablet.png)](docs/tablet.png)
+
+Anyone with a link on the network has its permissions. Local HTTP is unencrypted. End sharing to revoke both codes. They also expire after four hours. [How sharing works](GUIDE.md#listen-together) · [Guest view](docs/guest.png) · [Host view](docs/together.png) · [Room scene](docs/scene.png)
 
 ### All your music, including tracks missing from Sonos
 
@@ -43,11 +73,11 @@ Adjust bass, treble, balance, loudness, sleep timers, crossfade and alarms. Rena
 
 ### What to expect from this preview
 
-The screenshots show the app with fictional playback and speaker data. Tests cover a synthetic 95,001-track index, simulated Sonos requests, audio streaming and seeking, and actual desktop interface playback with generated WAV files in Chromium. The Windows build was cross-compiled. It still needs a run on real Windows hardware with a Sonos household and NAS.
+Screenshots show fictional listening data. Tests include a 95,001-track index, simulated speaker commands, local audio and guest sessions. Windows tests cover the per-user installer, repair and removal on a disposable runner, including profile preservation. The local tests exercise folder scans and audio in Chromium. The installer and app remain unsigned. Real Sonos playback, network shares and room timing still need listening checks.
 
 SoYes controls an existing household. Keep the official Sonos app for adding products, stereo or home cinema setup, firmware, Wi-Fi, Trueplay measurement, service accounts, music share credentials and ownership changes. Service catalogues, DRM, model restrictions and speaker queue or codec limits still apply. Desktop listening history and playlists stay on the PC.
 
-**Shortcuts** · Ctrl K searches · G opens rooms · Q opens the queue · Space plays or pauses · ? shows the full list.
+**Shortcuts** · Ctrl K searches · G opens rooms · V lowers or restores the group · Q opens the queue · Space plays or pauses · ? shows the full list.
 
 [Build, test and package](BUILD.md) · [Third-party notices](NOTICES.txt) · [Installer notices](tools/windows/NOTICE.txt)
 

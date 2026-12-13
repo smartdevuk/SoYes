@@ -45,3 +45,22 @@ python3 tests/browser.py
 The smoke test uses a disposable profile and generated WAV files. The browser test replays fictional rooms and media, exercises the UI’s speaker commands and regenerates the README screenshots. The Go suite also tests the actual LAN control client against simulated SOAP responses. No real speakers are required.
 
 Optional waveform analysis for additional formats uses a separately installed FFmpeg. Set SOYES_FFMPEG to an absolute path to your trusted local executable. This only affects display analysis. See internal/audio for bounds and supported formats.
+
+## Rooms, sharing and video checks
+
+Build the UI and `out/soyes-dev.exe` first. The guest tests open an isolated loopback listener and use simulated playback. They exercise two separate links, voting, transport, the volume ceiling, disconnection and layouts from phone to tablet. Point `SOYES_BROWSER_TEST` at a Python executable with Playwright installed. Install Chromium or set `CHROME_BIN`. For the remote on WebKit, install the Playwright WebKit browser and set `$env:SOYES_WEBKIT="1"`. Leave it unset for the Windows video test.
+
+```powershell
+node --test (Get-ChildItem tests -Filter "*.mjs" | ForEach-Object FullName)
+$env:SOYES_BROWSER_TEST = (Get-Command python).Source
+go test -count=1 -v ./internal/party
+ffmpeg -v error -f lavfi -i testsrc2=size=480x270:rate=25 -f lavfi -i sine=frequency=480:sample_rate=48000 -t 12 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 25 -c:a aac -ac 2 out/sample.mp4
+$env:SOYES_VIDEO = (Resolve-Path out/sample.mp4).Path
+python tests/browser.py film.py
+```
+
+The video test uses generated sound and a simulated receiver. It checks the encoded notes, silence and soundtrack, calibration, pause, seek and cleanup. FFmpeg is used in this test, and the application uses its own [replaceable encoder](third_party/README.md). Physical speaker latency depends on the household.
+
+## Regenerate the 20-second sync check
+
+After building the UI, install Playwright for Python and its Chromium browser, or set `CHROME_BIN`. Install FFmpeg with libx264 and run `python3 tools/sync_check.py`. This generates [SoYes-Sync-Check.mp4](docs/SoYes-Sync-Check.mp4) from the project fonts, vector mark and synthesised chimes, then checks the centre crossings and chime onsets in the encoded file. The file is a visual reference. The timing you hear depends on the device and room.
