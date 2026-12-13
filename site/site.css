@@ -2014,3 +2014,17 @@ body:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   .mix-layout * { transition:none; }
 }
+
+.tab-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem;
+  margin-block: 2rem;
+}
+.prose .tab-examples .visual { margin: 0; }
+.tab-examples .shot-link {
+  display: grid;
+  align-items: center;
+  background: #080d12;
+  aspect-ratio: 3 / 2;
+}

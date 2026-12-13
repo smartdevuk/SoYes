@@ -96,7 +96,7 @@ async (files) => {
     ['QUIET FOR A MOMENT', 'Someone’s', 'at the door.', ['Press V to turn it down.', 'Restore skips changed rooms.']],
     ['LISTEN TOGETHER', 'They vote.', 'You queue.', ['Share a shortlist by QR code.', 'Approve the next song.']],
     ['TABLET REMOTE', 'An iPad in', 'the kitchen.', ['Scan the desktop code.', 'Control music in Safari.']],
-    ['LOCAL VIDEO SYNC', 'Watch here.', 'Hear it there.', ['Delay the picture to match', 'the sound on your speakers.']],
+    ['VIDEO  /  TRY THE 20S CLIP', 'Watch here.', 'Hear it there.', ['Delay the picture to match', 'the sound on your speakers.']],
     ['SOYES.APP', 'Free and', 'open source.', ['Windows, Mac, Linux', 'and Android. No sign-up.']],
   ]
   function story([label, a, b, copy], t, x = 94, scale = 1) {

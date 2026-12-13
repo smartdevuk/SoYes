@@ -27,8 +27,8 @@ captions = [
     "Press V to turn a group down temporarily.\nRestore skips rooms someone has changed.",
     "Guests scan a code to vote.\nThe host chooses what joins the queue.",
     "The desktop app shares a temporary\nbrowser remote with an iPad.",
-    "Delay local video to match Sonos sound.\n[Two chimes as the dot crosses the line]",
-    "SoYes is free and open source.\nGet the previews at soyes.app. [Music fades]",
+    "Open Video to check your room’s timing.\n[Two chimes as the dot crosses the line]",
+    "SoYes is free and open source.\nGet SoYes at soyes.app. [Music fades]",
 ]
 cards = {
     'soyes': ['Your music.', 'Every room.', 'desktop-home', 'OPEN SOURCE SONOS CONTROLLER'],
@@ -47,7 +47,7 @@ cards = {
     'sonos-nas': ['Your music', 'on a NAS.', 'desktop-settings', 'LISTENING GUIDE'],
     'listen-together': ['They vote.', 'You queue.', 'desktop-together', 'LISTEN TOGETHER'],
     'tablet-remote': ['A kitchen', 'remote.', 'tablet-remote', 'IPAD AND ANDROID'],
-    'video-sync': ['Watch here.', 'Hear it there.', 'desktop-film', 'LOCAL VIDEO SYNC'],
+    'video-sync': ['Watch here.', 'Hear it there.', 'desktop-video', 'VIDEO WITH SONOS'],
 }
 
 
@@ -59,7 +59,7 @@ def asset(name, kind):
 def render(page, tmp):
     files = {key:asset(key+'.webp', 'image/webp') for key in [
         'desktop-home','desktop-timed','desktop-house','desktop-guest','desktop-settings',
-        'desktop-together','desktop-scene','desktop-film','tablet-remote','android-sonos',
+        'desktop-together','desktop-scene','desktop-video','tablet-remote','android-sonos',
         'android-music','android-podcasts','android-rooms','android-stream','android-scenes',
         'linux-home','mac-home',
     ]}

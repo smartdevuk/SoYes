@@ -190,6 +190,20 @@ with sync_playwright() as p,site(args.directory) as url:
     sample=event.value
     assert sample.suggested_filename=='SoYes-Sync-Check.mp4'
     assert sample.path().read_bytes()==(args.directory/'assets'/sample.suggested_filename).read_bytes()
+    tablet.locator('.heroActions a[href="#browser"]').click()
+    expect(tablet.locator('#browser')).to_be_in_viewport()
+    examples=tablet.locator('#browser .shot-link')
+    expect(examples).to_have_count(2)
+    for shot in examples.all():
+        shot.click()
+        expect(tablet.locator('#fullshot')).to_be_visible()
+        large=tablet.locator('#fullshot img')
+        expect(large).to_have_attribute('src',url+shot.get_attribute('href'))
+        large.evaluate('img=>img.decode()')
+        expect(large).to_have_js_property('naturalWidth',int(shot.locator('img').get_attribute('width')))
+        tablet.locator('#fullshot button').click()
+        expect(tablet.locator('#fullshot')).to_be_hidden()
+    print('PASS browser guide link, tab chooser and timing screenshot dialogs')
     tablet.close()
     plain=make_page(b,url,360,800,java_script_enabled=False)
     plain.goto(url+'/')

@@ -35,7 +35,7 @@ def target(page, link):
         if '/releases/download/' in parts.path:
             releases.add(link)
             validate(parts.netloc == 'github.com' and parts.path.startswith('/smartdevuk/'), link)
-            validate(bool(re.search(r'/v(3\.0\.0|(3\.1\.0|0\.2\.0)-preview\.1)/',link)),link)
+            validate(bool(re.search(r'/v(3\.0\.0|3\.2\.0)/',link)),link)
         return
     path = unquote(parts.path)
     resource = root/path.lstrip('/')
@@ -88,10 +88,10 @@ for file in root.rglob('index.html'):
             for link in node.get('itemListElement', []):
                 links.append((page,link['item']))
             if node.get('@type') == 'SoftwareApplication':
-                validate(node.get("isAccessibleForFree") is True, (page,'free preview'))
+                validate(node.get("isAccessibleForFree") is True, (page,'free software'))
                 for link in node.get('downloadUrl',[]):
                     validate(link in doc.xpath('//a/@href'), (page,'missing download',link))
-    validate('0.1.0-preview' not in source,(page,'outdated preview'))
+    validate('-preview.' not in source and 'SoYes Preview' not in source, (page, 'outdated version label'))
 
 
 for page, ref in links:
@@ -101,7 +101,16 @@ for link in re.findall(r'url\([\'"]?([^\'")]+)',(root/'site.css').read_text(enco
         target('/site.css',link)
 pages = [e.text for e in ET.parse(root/'sitemap.xml').iter() if e.tag.endswith('}loc')]
 validate(len(pages)==len(docs) and set(pages)=={domain+p for p in docs},'sitemap entries')
-validate(len(docs['/'].xpath('//*[@data-slide]'))==14,'screenshot count')
+slides = docs['/'].xpath('//*[@data-slide]/@data-slide')
+validate(len(slides) == len(set(slides)) == 17, 'screenshot count')
+validate({'desktop-video','desktop-film','android-video','tablet-video'} <= set(slides), 'missing Video screens')
+video = docs['/guides/video-sync/']
+for stage in ('desktop-tab', 'desktop-timing'):
+    validate(video.xpath(f'//*[@id="browser"]//img[contains(@src,"{stage}.webp")]'), ('missing tab player guide', stage))
+for page, doc in docs.items():
+    validate('Sync a local video' not in doc.text_content(), (page, 'retired video shortcut'))
+    for s in doc.xpath('//*[@data-slide]'):
+        validate(s.get('data-src','').split('?')[0] == '/assets/'+s.get('data-slide')+'.webp', (page, 'incorrect screenshot URL'))
 validate(len(docs['/'].xpath('//*[@data-screen]'))==3,'device count')
 validate(len(releases)==11,('unexpected release count',sorted(releases)))
 validate((repo/'ui/timedMix.mjs').read_text(encoding='utf-8').strip() in (root/'mix.js').read_text(encoding='utf-8'),'mix selector is out of sync')
