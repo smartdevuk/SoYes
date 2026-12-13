@@ -15,3 +15,11 @@ SHA256SUMS text eol=lf
 *.zip binary
 *.exe binary
 *.gz binary
+*.mp4 binary
+*.jpg binary
+*.woff2 binary
+site/**/*.html text eol=lf
+site/**/*.xml text eol=lf
+site/**/*.svg text eol=lf
+site/**/*.vtt text eol=lf
+site/**/*.txt text eol=lf

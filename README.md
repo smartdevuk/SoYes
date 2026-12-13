@@ -81,4 +81,6 @@ SoYes controls an existing household. Keep the official Sonos app for adding pro
 
 [Build, test and package](BUILD.md) · [Third-party notices](NOTICES.txt) · [Installer notices](tools/windows/NOTICE.txt)
 
+The [SoYes website source](site/) lives here too. You can [run the site locally](SITE.md), try the mix selector with sample songs and rebuild the captioned tour.
+
 SoYes is an independent project. It is unaffiliated with Sonos, Inc.
