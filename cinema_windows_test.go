@@ -13,14 +13,13 @@ import (
 )
 
 // Exercise the actual WebView2 host in a disposable Windows session with a
-// separate profile. Data endpoints serve fixtures only. No discovery, real
+// separate profile. Only an explicit live test contacts YouTube. No discovery, real
 // controller commands, machine input or desktop capture takes place.
 func TestWebViewMovie(t *testing.T) {
 	exerciseWebView(t, false)
 }
 
-func exerciseWebView(t *testing.T, panel bool) {
-	receiver := &testOutput{}
+func exerciseWebView(t *testing.T, online bool) {
 	if os.Getenv("SOYES_WEBVIEW_TEST") != "1" {
 		t.Skip("Run with SOYES_WEBVIEW_TEST=1 in a disposable Windows desktop")
 	}
@@ -40,11 +39,14 @@ func exerciseWebView(t *testing.T, panel bool) {
 		"film.open": `{"id":"test"}`,
 		"film.push": `{"id":"test","ready":true}`,
 	}
-	if panel {
+	if online {
 		api["load"] = `{"last":"room","pictureDelay":{"room":1800}}`
 	}
 	api["rooms"] = api["discover"]
 	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if online && (r.URL.Path == "/movie/test/audio" || r.URL.Path == "/movie/test/video") {
+			r.URL.Path = "/timing.mp4"
+		}
 		if !strings.HasPrefix(r.URL.Path, "/api/") {
 			assets.ServeHTTP(w, r)
 			return
@@ -53,8 +55,24 @@ func exerciseWebView(t *testing.T, panel bool) {
 			http.Error(w, "Forbidden", 403)
 			return
 		}
-		if panel {
-			receiver.record(r)
+		if online {
+			if r.URL.Path == "/api/film.youtube" || r.URL.Path == "/api/film.releaseVideo" {
+				if os.Getenv("SOYES_LIVE_VIDEO") == "1" {
+					assets.ServeHTTP(w, r)
+					return
+				}
+				if r.URL.Path == "/api/film.youtube" {
+					var q struct{ Query string }
+					_ = json.NewDecoder(r.Body).Decode(&q)
+					w.Header().Set("Content-Type", "application/json")
+					if q.Query == "Big Buck Bunny Blender" {
+						_ = json.NewEncoder(w).Encode(map[string]any{"videos": []map[string]string{{"id": "aqz-KE-bpKQ", "title": "Test video", "author": "Blender", "duration": "0:20"}}})
+					} else {
+						_ = json.NewEncoder(w).Encode(map[string]any{"movie": map[string]any{"name": "SoYes timing clip", "key": "test", "quality": "720p", "start": 2}})
+					}
+					return
+				}
+			}
 		}
 		value := api[strings.TrimPrefix(r.URL.Path, "/api/")]
 		if value == "" {
@@ -110,13 +128,15 @@ func exerciseWebView(t *testing.T, panel bool) {
 	timer := time.AfterFunc(93*time.Second, func() { v.Dispatch(v.Terminate) })
 	defer timer.Stop()
 	scriptName := "tests/webview-movie.js"
-	if panel {
-		receiver.panel(t, v.(*viewerHost))
-		scriptName = "tests/webview-panel.js"
+	if online {
+		scriptName = "tests/webview-youtube.js"
 	}
 	script, err := os.ReadFile(scriptName)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if online && os.Getenv("SOYES_LIVE_VIDEO") == "1" {
+		v.Init("window.liveVideoTest=true")
 	}
 	v.Init(string(script))
 	v.Navigate(link)
@@ -126,7 +146,6 @@ func exerciseWebView(t *testing.T, panel bool) {
 		t.Fatalf("WebView2 playback failed or timed out: %s", result)
 	}
 	t.Log(result)
-	if panel {
-		receiver.check(t)
-	}
 }
+
+func TestWebViewYouTube(t *testing.T) { exerciseWebView(t, true) }

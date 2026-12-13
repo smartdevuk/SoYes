@@ -21,7 +21,7 @@ import { Movie } from './movie.mjs'
 import { clampDelay, estimate } from './picture.mjs'
 import './Video.css'
 
-export function Delay({ movie, accept, done, maximum = 8000 }) {
+function Delay({ movie, accept, done, maximum = 8000 }) {
   const [phase, set] = useState('idle'),
     [count, total] = useState(0),
     [value, result] = useState(),
@@ -30,6 +30,7 @@ export function Delay({ movie, accept, done, maximum = 8000 }) {
     start = useRef(0),
     timer = useRef()
   useEffect(() => {
+    movie.resumeAfterSeek = false
     movie.sound.pause()
     return () => {
       clearTimeout(timer.current)
@@ -140,7 +141,12 @@ export function Delay({ movie, accept, done, maximum = 8000 }) {
           </div>
         </>
       )}
-      <button autoFocus className="btn primary" disabled={phase === 'between' || !!check} onClick={tap}>
+      <button
+        autoFocus
+        className="btn primary"
+        disabled={phase === 'between' || !!check}
+        onClick={tap}
+      >
         {
           {
             idle: 'Play first cue',
@@ -173,7 +179,18 @@ function Player({ file, room, group, done }) {
     [clean, hide] = useState(false),
     [hint, say] = useState(''),
     [fill, crop] = useState(false)
-  const [delay, update] = useState(() => clampDelay(prefs.pictureDelay?.[room.coordinator]))
+  const online = file.online === true
+  const maximum = online ? 3000 : 8000
+  const setting = online ? 'webPictureDelay' : 'pictureDelay'
+  const track = online ? '/movie/' + file.key + '/' : ''
+  const [delay, update] = useState(() =>
+    Math.min(
+      maximum,
+      clampDelay(prefs[setting]?.[room.coordinator] ?? prefs.pictureDelay?.[room.coordinator]),
+    ),
+  )
+  const firstAction = useRef(null)
+  const opened = useRef(false)
   const timer = useRef(),
     loading = useRef(),
     notice = useRef(),
@@ -203,10 +220,11 @@ function Player({ file, room, group, done }) {
     const d = ref.current,
       video = screen.current
     d.showModal()
-    const url = URL.createObjectURL(file)
+    const url = online ? track + 'video' : URL.createObjectURL(file)
     video.muted = true
     loading.current = setTimeout(
-      () => fail('The video did not finish opening. Try an MP4 with H.264 video and stereo AAC sound.'),
+      () =>
+        fail('The video did not finish opening. Try an MP4 with H.264 video and stereo AAC sound.'),
       15000,
     )
     video.src = url
@@ -215,7 +233,8 @@ function Player({ file, room, group, done }) {
       movie.current?.close()
       video.removeAttribute('src')
       video.load()
-      URL.revokeObjectURL(url)
+      if (online) call('film.releaseVideo', { key: file.key }).catch(() => {})
+      else URL.revokeObjectURL(url)
       d.close()
     }
   }, [])
@@ -223,26 +242,50 @@ function Player({ file, room, group, done }) {
     clearTimeout(loading.current)
     movie.current?.close()
     test(false)
-    warn(message || 'This video could not be played. Try MP4 with stereo AAC.')
+    const decode = online && /mp4|decode|soundtrack\.|play this video/i.test(message || '')
+    warn(
+      decode
+        ? 'This YouTube stream stopped or could not be decoded. Reopen the video or try another result.'
+        : message || 'This video could not be played. Try MP4 with stereo AAC.',
+    )
   }
   function inspect(e) {
     const v = e.currentTarget
-    if (v.videoWidth && Number.isFinite(v.duration) && v.duration > 0 && v.audioTracks?.length !== 0) {
+    if (
+      v.videoWidth &&
+      Number.isFinite(v.duration) &&
+      v.duration > 0 &&
+      (online || v.audioTracks?.length !== 0)
+    ) {
       clearTimeout(loading.current)
+      if (!opened.current && online && file.start && file.start < v.duration)
+        v.currentTime = file.start
+      opened.current = true
       duration(v.duration)
     } else if (e.type === 'canplay') {
       clearTimeout(loading.current)
       loading.current = setTimeout(() => {
         if (!v.videoWidth || !Number.isFinite(v.duration) || v.duration <= 0)
           fail('Choose a video with a picture and a known length.')
-        else if (v.audioTracks?.length === 0)
+        else if (!online && v.audioTracks?.length === 0)
           fail('No playable soundtrack found. Try an MP4 with stereo AAC sound.')
         else duration(v.duration)
       }, 650)
     }
   }
-  function connect() {
-    if (started || !length || movie.current) return
+  // Start only after an explicit choice, once the speaker has its buffer.
+  useEffect(() => {
+    const m = movie.current
+    if (!online || !status.ready || !firstAction.current || !m || m.closed) return
+    const action = firstAction.current
+    firstAction.current = null
+    if (file.start && file.start < length) m.seek(file.start)
+    if (action === 'measure') test(true)
+    else m.toggle()
+  }, [status.ready])
+  function connect(action) {
+    if (started || !length || movie.current || !sameRoom) return
+    firstAction.current = online ? action : null
     launch(true)
     const m = new Movie(
       screen.current,
@@ -252,15 +295,16 @@ function Player({ file, room, group, done }) {
       call,
       report,
       fail,
+      online,
     )
     movie.current = m
-    m.start(screen.current.src)
+    m.start(online ? track + 'audio' : screen.current.src)
   }
   function adjust(value, save = true) {
-    const n = clampDelay(value)
+    const n = Math.min(maximum, clampDelay(value))
     update(n)
     if (movie.current) movie.current.delay = n
-    if (save) patch((p) => ({ pictureDelay: { ...p.pictureDelay, [room.coordinator]: n } }))
+    if (save) patch((p) => ({ [setting]: { ...p[setting], [room.coordinator]: n } }))
   }
   function tools() {
     clearTimeout(timer.current)
@@ -367,14 +411,16 @@ function Player({ file, room, group, done }) {
           playsInline
           muted
           ref={screen}
-          preload="auto"
+          preload={online ? 'metadata' : 'auto'}
           style={{ objectFit: fill ? 'cover' : 'contain' }}
           onLoadedMetadata={inspect}
           onLoadedData={inspect}
           onCanPlay={inspect}
           onError={() => {
             if (screen.current?.getAttribute('src'))
-              fail('This desktop player cannot decode the video. Try a local H.264 MP4 with stereo AAC.')
+              fail(
+                'This desktop player cannot decode the video. Try a local H.264 MP4 with stereo AAC.',
+              )
           }}
           onDoubleClick={() => {
             clearTimeout(tap.current)
@@ -390,6 +436,17 @@ function Player({ file, room, group, done }) {
             }
           }}
         />
+        {online && !started && !error && file.id && (
+          <img
+            className="movieArtwork"
+            alt=""
+            referrerPolicy="no-referrer"
+            src={'https://i.ytimg.com/vi/' + file.id + '/hqdefault.jpg'}
+            onError={(e) => {
+              e.currentTarget.hidden = true
+            }}
+          />
+        )}
         {captions.line && (
           <div className="movieCaptions">
             <span>{captions.line}</span>
@@ -398,6 +455,7 @@ function Player({ file, room, group, done }) {
         <div className="movieTitle line">
           <Film />
           <b dir="auto">{file.name}</b>
+          {online && <span className="onlineQuality">{file.quality}</span>}
           <span className="space" />
           {draft != null && <span className="moveHint">{time(draft)}</span>}
           {(!started || measure || error) && cinema.button}
@@ -420,21 +478,64 @@ function Player({ file, room, group, done }) {
           </div>
         ) : !started ? (
           <div className="cue">
-            <Film />
-            <h2>Sound on {names}</h2>
+            {online ? (
+              <>
+                <span className="ytChannel">YouTube · {file.author || file.quality}</span>
+                <h2 className="ytTitle" dir="auto">
+                  {file.name}
+                </h2>
+              </>
+            ) : (
+              <>
+                <Film />
+                <h2>Sound on {names}</h2>
+              </>
+            )}
             <p>
-              SoYes will replace playback in these rooms. Only the soundtrack goes to Sonos. Keep this
-              window open.
+              {!sameRoom ? (
+                'The room changed. Close the player and select the video again.'
+              ) : online ? (
+                <>
+                  This will replace what’s playing on <b>{names}</b>. Picture delay is {delay} ms.
+                  {file.start > 0 ? ' Start at ' + time(file.start) + '.' : ''}
+                </>
+              ) : (
+                'SoYes will replace playback in these rooms. Only the soundtrack goes to Sonos. Keep this window open.'
+              )}
             </p>
-            <button className="btn primary" disabled={!length} onClick={connect}>
-              {length ? 'Connect soundtrack' : 'Opening video…'}
+            <button
+              className="btn primary"
+              disabled={!length || !sameRoom}
+              onClick={() => connect('play')}
+            >
+              {length ? (
+                online ? (
+                  <>
+                    <Play />
+                    Play on {names}
+                  </>
+                ) : (
+                  'Connect soundtrack'
+                )
+              ) : (
+                'Opening video…'
+              )}
             </button>
+            {online && (
+              <button
+                className="btn"
+                disabled={!length || !sameRoom}
+                onClick={() => connect('measure')}
+              >
+                <AudioLines /> Measure
+              </button>
+            )}
             <button className="see" onClick={done}>
               Cancel
             </button>
           </div>
         ) : measure ? (
-          <Delay movie={m} accept={adjust} done={() => test(false)} />
+          <Delay movie={m} maximum={maximum} accept={adjust} done={() => test(false)} />
         ) : (
           <div
             className="movieControls"
@@ -549,7 +650,7 @@ function Player({ file, room, group, done }) {
                   aria-label="Picture delay in milliseconds"
                   min="0"
                   step="10"
-                  max="8000"
+                  max={maximum}
                   value={delay}
                   onChange={(e) => adjust(+e.target.value, false)}
                   onBlur={(e) => adjust(+e.target.value)}
@@ -559,7 +660,7 @@ function Player({ file, room, group, done }) {
               </label>
               <button
                 className="icon"
-                disabled={delay === 8000}
+                disabled={delay === maximum}
                 aria-label="Picture 50 ms later"
                 title="Picture 50 ms later"
                 onClick={() => adjust(delay + 50)}

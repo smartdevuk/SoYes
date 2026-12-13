@@ -2,17 +2,17 @@
 
 ## Install on Windows
 
-Download [SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-3.3.0-x64.exe). The installer and application are unsigned. Check the SHA-256 of the download against [SHA256SUMS](downloads/SHA256SUMS). From the download directory in PowerShell, run
+Download [SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-3.4.0-x64.exe). The installer and application are unsigned. Check the SHA-256 of the download against [SHA256SUMS](downloads/SHA256SUMS). From the download directory in PowerShell, run
 
 ```powershell
-Get-FileHash .\SoYes-Setup-3.3.0-x64.exe -Algorithm SHA256
+Get-FileHash .\SoYes-Setup-3.4.0-x64.exe -Algorithm SHA256
 ```
 
 Close any running copy of SoYes and run Setup. Choose the optional desktop shortcut if you want one. Setup installs for your account in `%LOCALAPPDATA%\Programs\SoYes`. Launch SoYes from Start. Installation does not require an administrator account or change your firewall settings.
 
 SoYes requires Windows 10 or 11 x64 with Microsoft Edge WebView2. If Setup cannot find WebView2, it will offer to open [Microsoft’s download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Install the Evergreen Runtime and run Setup again.
 
-The [portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-3.3.0-windows-x64.zip) contains the same application. Extract the ZIP and launch **SoYes.exe**. Both editions read the same profile, so you can move from portable to installed without reimporting the library.
+The [portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-3.4.0-windows-x64.zip) contains the same application. Extract the ZIP and launch **SoYes.exe**. Both editions read the same profile, so you can move from portable to installed without reimporting the library.
 
 To remove an installed copy, close SoYes and select **SoYes → Uninstall** in Windows Settings under **Apps**. Your music, playlists and profile in `%LOCALAPPDATA%\SoYes` remain available. To remove the portable edition, delete the extracted copy.
 
@@ -85,12 +85,13 @@ Drag the timeline to preview a frame. Release once to jump. The picture holds at
 
 ### Watch YouTube in SoYes
 
-1. Choose your room or group and open **Video**. Search YouTube or paste a video link and choose **Watch in SoYes**. Complete any YouTube prompts, then choose a video.
-2. Check the room volume and select **Play on** your room. This replaces what is playing there. YouTube stays inside the app. No browser sharing, microphone, separate player or phone is needed.
-3. If a mouth moves before you hear a word, move the picture **later** with **+**. If the sound comes first, use **−**. For a starting estimate, choose **Measure** and tap at the first of each pair of notes. Apply the estimate, then press **Play**. YouTube remembers its own setting per main room from 0 to 3 seconds. A new room starts with its local film delay, capped at 3 seconds.
-4. Drag YouTube’s timeline or use the ten-second skip buttons. After a jump the speakers need a moment to finish buffered sound. Use the full-screen control on the video and press **Esc** to return. The top bar lets you go back, search again or close the player. Closing ends the room stream.
+1. Choose your Sonos room or group and check the volume. Open **Video**, type a title and choose **Search YouTube**. Pick a result by thumbnail, channel and duration. You can also paste a YouTube link and choose **Open video**. Links with a start time, such as `?t=1m30s`, start there.
+2. Check the room on the confirmation screen. Browsing leaves the music alone. **Play on** or **Measure** replaces the selected room’s current source with the temporary soundtrack.
+3. For a first listen, choose **Measure → Play first cue**. Tap **I hear it** on the first note of each of the three double chimes. Use **Check timing** to compare the flash and the note. Choose **Later** if the flash comes first, **Earlier** if you hear the note first. Apply the result and press **Play**.
+4. You can also choose **Measure** during playback. The video pauses for the test. SoYes saves the picture delay separately for YouTube in the main room, up to **3 seconds**. If this is too short for your speaker group, exact sync may be out of reach.
+5. Drag the timeline to jump or skip ten seconds at a time. After a jump the player waits for the new picture before sending more sound. Audio already buffered by the speakers can take a moment to finish. Close the player to return to your results.
 
-The YouTube page runs in its own Microsoft Edge WebView2 profile. YouTube receives the search or link and may store site data, including your consent choices. Your SoYes controls and music library stay in the main app. A short rolling picture buffer stays in memory. The sound goes to the selected speakers over local HTTP. Use a trusted network. Protected videos, sign-in requirements, restricted playback or a slow connection can prevent playback. Try a public video and keep the player visible.
+YouTube receives submitted searches and video IDs. Thumbnails and streams load from Google’s servers. SoYes uses an unofficial, signed-out interface that can change. It needs a recorded public video with a compatible H.264 picture and AAC soundtrack. Live streams, protected videos and videos that require signing in are unavailable. Some public videos can also be unavailable on a particular connection. If a stream fails to open, choose **Try again** when offered or select another result. Keep the player open. Only the soundtrack goes to Sonos over local HTTP. Use a trusted network. The player needs no microphone, account or tab sharing.
 
 ### Watch a browser tab (beta)
 

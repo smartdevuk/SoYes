@@ -74,8 +74,10 @@ For a real encoder and decoder test, set `SOYES_WATCH_BROWSER` to the path to Py
 
 On a disposable Windows desktop, set `SOYES_WEBVIEW_TEST=1` and `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--autoplay-policy=no-user-gesture-required` for `go test -run TestWebViewMovie -v -count=1 .`. This uses the native WebView2 shell, temporary browser data and simulated rooms. It checks picture frames, double entry from maximised and restored windows, Escape, a paused jump and closing the player.
 
-For the Windows YouTube controls use `python tests/browser.py online_browser.py`. This uses fictional rooms and checks the search field, confirmation and cancel paths at four sizes. Set `SOYES_PLAYER_SHOTS` to a temporary directory for screenshots.
+### Integrated YouTube player
 
-With the same isolated desktop and `SOYES_WEBVIEW_TEST=1`, run `go test -run '^TestWebViewPanel$' -v -count=1 .`. By default this serves the timing clip from a second loopback origin and checks the delayed frames against chime timestamps entering the encoder. It also decodes the MP3, checks the native full-screen bounds, exercises pause and skip, and reopens the panel. Set `SOYES_WEB_DELAY` to `0`, `750` or `3000` to exercise another starting delay. The default is 1800 ms.
+Run `python tests/browser.py online_browser.py` to check search, retry, room confirmation, both media clocks, seeking, Measure and a timestamped link with simulated speakers. Set `SOYES_PLAYER_SHOTS` to an empty directory for screenshots. The fixture uses the bundled MP4. `go test ./internal/youtube` checks input parsing, format selection, track bounds and expired or closed session keys.
 
-An optional live check uses `SOYES_WEB_PUBLIC=1` in a fresh signed-out WebView2 profile to load the public Blender Foundation test film on YouTube. Set `SOYES_WEB_SEARCH=1` as well to exercise a search. This contacts YouTube and declines optional cookies if that choice appears in English. CI uses only the local clip. No test needs a physical speaker or saves the video.
+Set `SOYES_LIVE_VIDEO=1` only for an optional network check. This sends a query for the public Blender Foundation test film to YouTube, then loads and seeks the recording signed out. An unavailable video or connection can fail this check. The continuous integration tests use a local recording.
+
+On the same disposable Windows desktop, run `go test -run ^TestWebViewYouTube$ -v -count=1 .` with `SOYES_WEBVIEW_TEST=1` to check the actual WebView2 host, player placement, seeking and Measure. The same optional live flag selects the public clip.

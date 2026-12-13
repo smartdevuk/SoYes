@@ -2,7 +2,7 @@ name: Windows release checks
 on:
   workflow_dispatch:
   push:
-    branches: [build/release-3.3]
+    branches: [build/release-3.4]
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           # Each native message loop runs on its own STA and process.
           go test -run '^TestWebViewMovie$' -v -count=1 -timeout 110s .
-          go test -run '^TestWebViewPanel$' -v -count=1 -timeout 110s .
+          go test -run '^TestWebViewYouTube$' -v -count=1 -timeout 110s .
       - name: Verify the release download checksums
         run: |
           $ErrorActionPreference = 'Stop'
@@ -52,5 +52,5 @@ jobs:
             $file = if ($name -eq 'SoYes.exe') { "out/portable/$name" } else { "downloads/$name" }
             if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $sum) { throw "Digest mismatch for $name" }
           }
-      - name: Test upgrade from 3.2.0, repair and uninstall in the disposable runner
+      - name: Test upgrade from 3.3.0, repair and uninstall in the disposable runner
         run: python tests/windows_setup.py -v

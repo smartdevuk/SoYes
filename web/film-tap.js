@@ -1,24 +1,12 @@
 // This graph is attached to the user's chosen media element only.
 // The device output deliberately stays silent, even during calibration.
 class Soundtrack extends AudioWorkletProcessor {
-  constructor(options) {
+  constructor() {
     super()
     this.n = 0
     this.cue = -1
-    if (options?.processorOptions?.panel) this.blocks = []
-    this.port.onmessage = ({ data }) => {
-      if (this.blocks && data?.samples) {
-        if (data.samples.length !== 2304) return
-        if (this.blocks.length >= 6) this.blocks.splice(0, this.blocks.length - 1)
-        this.blocks.push(data)
-        return
-      }
-      if (data === 'seek' || data === 'cue') {
-        if (this.blocks) this.blocks.length = 0
-        this.block = null
-        this.started = false
-      }
-      if (data !== 'seek') this.cue = data === 'cue' ? 0 : -1
+    this.port.onmessage = (e) => {
+      this.cue = e.data === 'cue' ? 0 : -1
     }
     this.allocate()
   }
@@ -36,25 +24,8 @@ class Soundtrack extends AudioWorkletProcessor {
         const k = this.cue % tenth
         const hz = this.cue < tenth ? 740 : 990
         const level = 4400 * Math.min(1, k / 400, (tenth - k) / 400)
-        this.left[this.n] = this.right[this.n] =
-          level * Math.sin((2 * Math.PI * k * hz) / sampleRate)
+        this.left[this.n] = this.right[this.n] = level * Math.sin((2 * Math.PI * k * hz) / sampleRate)
         if (++this.cue >= 2 * tenth) this.cue = -1
-      } else if (this.blocks) {
-        if (!this.block && this.blocks.length >= (this.started ? 1 : 3)) {
-          const next = this.blocks.shift()
-          this.block = next.samples
-          this.started = true
-          this.index = 0
-          this.port.postMessage({ stamp: next.stamp })
-        }
-        if (this.block) {
-          this.left[this.n] = this.block[this.index++]
-          this.right[this.n] = this.block[this.index++]
-          if (this.index >= this.block.length) this.block = null
-        } else {
-          this.started = false
-          this.left[this.n] = this.right[this.n] = 0
-        }
       } else {
         this.left[this.n] = left ? Math.min(32767, Math.max(-32768, 32768 * left[i])) : 0
         this.right[this.n] = right ? Math.min(32767, Math.max(-32768, 32768 * right[i])) : 0

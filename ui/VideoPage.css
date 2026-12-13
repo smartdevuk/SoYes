@@ -278,19 +278,28 @@
   }
 }
 
+.filmPage .onlineSource {
+  padding-block: clamp(20px, 2.7cqw, 30px);
+}
 .onlineSource .videoSearch {
   margin-top: 16px;
 }
-.onlineSource + .tabSource {
+.cinemaDrop + .tabSource {
   padding-block: 22px;
 }
-.onlineSource + .tabSource .tabIntro h2 {
+.cinemaDrop + .tabSource .tabIntro h2 {
   font-size: 18px;
 }
-.onlineSource + .tabSource .tabIntro p {
+.cinemaDrop + .tabSource .tabIntro p {
   font-size: 14px;
 }
 @media (max-height: 820px) {
+  .filmPage .onlineSource {
+    padding-block: 20px;
+  }
+  .filmPage .cinemaDrop + .tabSource {
+    padding-block: 16px;
+  }
   .onlineSource .tabIntro p {
     font-size: 14px;
     margin-top: 6px;

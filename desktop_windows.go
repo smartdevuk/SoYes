@@ -66,10 +66,5 @@ func newDesktop(link, dir string) (webview.WebView, error) {
 	}
 	syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute").Call(hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4)
 	user32.NewProc("ShowWindow").Call(hwnd, 3)
-	wrapped, err := installPanel(v, dir, session)
-	if err != nil {
-		v.Destroy()
-		return nil, err
-	}
-	return wrapped, nil
+	return v, nil
 }
