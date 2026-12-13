@@ -18,6 +18,15 @@ domain = 'https://soyes.app'
 docs = {}
 errors = []
 releases = set()
+version = json.loads((repo/'package.json').read_text(encoding='utf8'))['version']
+expected = {
+    'SoYes': [f'SoYes-Setup-{version}-x64.exe', f'SoYes-{version}-windows-x64.zip'],
+    'Wave': [f'SoYes-{version}.apk'],
+    'SoYes-Mac': [f'SoYes-{version}-mac-universal.pkg'],
+    'SoYes-Linux': [f'soyes_{version}_{arch}.deb' for arch in ('amd64','arm64')],
+}
+current = {f'https://github.com/smartdevuk/{project}/releases/download/v{version}/{asset}'
+           for project, packages in expected.items() for asset in [*packages, 'SHA256SUMS']}
 refs = set()
 links = []
 title_tags = set()
@@ -35,12 +44,7 @@ def target(page, link):
         if '/releases/download/' in parts.path:
             releases.add(link)
             validate(parts.netloc == 'github.com' and parts.path.startswith('/smartdevuk/'), link)
-            if parts.path.startswith('/smartdevuk/Wave/'):
-                validate(bool(re.fullmatch(r'/smartdevuk/Wave/releases/download/v3\.3\.0/(?:SoYes-3\.3\.0\.apk|SHA256SUMS)', parts.path)), link)
-            elif parts.path.startswith('/smartdevuk/SoYes/'):
-                validate(bool(re.fullmatch(r'/smartdevuk/SoYes/releases/download/v3\.3\.0/(?:SoYes-Setup-3\.3\.0-x64\.exe|SoYes-3\.3\.0-windows-x64\.zip|SHA256SUMS)', parts.path)), link)
-            else:
-                validate('/releases/download/v3.2.0/' in parts.path, link)
+            validate(link in current, (page, 'unexpected release or package', link))
         return
     path = unquote(parts.path)
     resource = root/path.lstrip('/')
@@ -93,6 +97,7 @@ for file in root.rglob('index.html'):
             for link in node.get('itemListElement', []):
                 links.append((page,link['item']))
             if node.get('@type') == 'SoftwareApplication':
+                validate(node.get('softwareVersion') == version, (page,'outdated application metadata'))
                 validate(node.get("isAccessibleForFree") is True, (page,'free software'))
                 for link in node.get('downloadUrl',[]):
                     validate(link in doc.xpath('//a/@href'), (page,'missing download',link))
@@ -117,14 +122,19 @@ for page, doc in docs.items():
     for s in doc.xpath('//*[@data-slide]'):
         validate(s.get('data-src','').split('?')[0] == '/assets/'+s.get('data-slide')+'.webp', (page, 'incorrect screenshot URL'))
 validate(len(docs['/'].xpath('//*[@data-screen]'))==3,'device count')
-validate(len(releases)==10,('unexpected release count',sorted(releases)))
-apk = 'https://github.com/smartdevuk/Wave/releases/download/v3.3.0/SoYes-3.3.0.apk'
+validate(releases == current, ('unexpected downloads',sorted(releases ^ current)))
+apk = f'https://github.com/smartdevuk/Wave/releases/download/v{version}/SoYes-{version}.apk'
 for page in ('/', '/android/'):
     doc = docs[page]
     validate(doc.xpath('//a[@data-file="apk" or contains(@href,".apk")]/@href') == [apk],
              (page, 'offer exactly one current Android APK'))
 validate(docs['/'].xpath('//*[@id="qr"]//a/@href') == ['/android/'], 'QR panel should open the Android download page')
-validate('Watch in SoYes' in docs['/guides/video-sync/'].text_content(), 'missing Android player guide')
+for key in ('android-youtube','windows-youtube'):
+    guide = video.get_element_by_id(key).text_content()
+    for control in ('Search YouTube','Open video','Measure','Play on'):
+        validate(control in guide, ('missing YouTube player control',key,control))
+for retired in ('Watch in SoYes', 'System WebView', 'separate WebView2 profile', 'opens your browser'):
+    validate(retired not in video.text_content(), ('old YouTube instructions',retired))
 validate((repo/'ui/timedMix.mjs').read_text(encoding='utf-8').strip() in (root/'mix.js').read_text(encoding='utf-8'),'mix selector is out of sync')
 validate((repo/'docs/SoYes-Sync-Check.mp4').read_bytes()==(root/'assets/SoYes-Sync-Check.mp4').read_bytes(),'incorrect reference video')
 validate((root/'assets/soyes-tour.vtt').read_text(encoding='utf8').count('-->')==8,'chapter count')

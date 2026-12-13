@@ -197,25 +197,24 @@ with sync_playwright() as p,site(args.directory) as url:
     expect(home_apk.locator('a[data-file="apk"]')).to_have_attribute('href',apk_link)
     home_apk.close()
     print('PASS Android QR destination and single matching APK on both pages')
-    tablet.goto(url+'/android/')
-    tablet.locator('a[href="/guides/video-sync/#android-youtube"]').first.click()
-    expect(tablet.locator('#android-youtube')).to_be_in_viewport()
-    expect(tablet.locator('#android-youtube')).to_contain_text('Watch in SoYes')
-    expect(tablet.locator('#android-youtube')).to_contain_text('Play on')
-    print('PASS Android in-app YouTube steps and direct guide link')
-    tablet.goto(url+'/windows/')
-    tablet.locator('a[href="/guides/video-sync/#windows-youtube"]').first.click()
-    expect(tablet.locator('#windows-youtube')).to_be_in_viewport()
-    expect(tablet.locator('#windows-youtube')).to_contain_text('Watch in SoYes')
-    expect(tablet.locator('#windows-youtube')).to_contain_text('Play on')
-    print('PASS Windows in-app YouTube steps and direct guide link')
+    for page,target in [('android','android-youtube'),('windows','windows-youtube'),('mac','youtube'),('linux','youtube'),('chromebook','youtube')]:
+        tablet.goto(f'{url}/{page}/')
+        tablet.locator(f'a[href="/guides/video-sync/#{target}"]').first.click()
+        guide=tablet.locator('#'+target)
+        expect(guide).to_be_in_viewport()
+        for text in ('Search YouTube','Open video','Measure','Play on'):
+            expect(guide).to_contain_text(text)
+    print('PASS direct links to in-app YouTube instructions on all five platforms')
     tablet.goto(url+'/guides/video-sync/')
     with tablet.expect_download() as event:
         tablet.locator('a[download]').first.click()
     sample=event.value
     assert sample.suggested_filename=='SoYes-Sync-Check.mp4'
     assert sample.path().read_bytes()==(args.directory/'assets'/sample.suggested_filename).read_bytes()
-    tablet.locator('.heroActions a[href="#browser"]').click()
+    tablet.locator('.heroActions a[href="#youtube"]').click()
+    expect(tablet.locator('#youtube')).to_be_in_viewport()
+    # The browser player is a separate, optional source for other websites.
+    tablet.goto(url+'/guides/video-sync/#browser')
     expect(tablet.locator('#browser')).to_be_in_viewport()
     examples=tablet.locator('#browser .shot-link')
     expect(examples).to_have_count(2)
