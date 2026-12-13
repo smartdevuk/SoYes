@@ -1,3 +1,4 @@
+import { Speakers, useListening, ListeningStatus } from './Listening'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -58,6 +59,7 @@ const base = {
   counts: {},
   pins: [],
   presets: [],
+  scenes: [],
   marks: [],
   direct: false,
   relay: false,
@@ -325,6 +327,7 @@ function App({ loaded }) {
       k = key(i)
     if (!k || now.state !== 'PLAYING' || usingPC || !i.title || (!i.uri && !i.id?.startsWith('local_')))
       return
+    if (i.uri?.includes('/soyes-sync/')) return
     if (tracked.current !== k) {
       tracked.current = k
       remember(i)
@@ -513,6 +516,7 @@ function App({ loaded }) {
     })
   }
   function hotkeys(e) {
+    if (document.querySelector('dialog.videoSync[open]')) return
     const input = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)
     if (e.key === 'Escape') {
       if (pop) popup(null)
@@ -544,6 +548,7 @@ function App({ loaded }) {
     if (e.code === 'MediaTrackNext') cmd('next')
     if (e.code === 'MediaTrackPrevious') cmd('previous')
     if (e.code === 'MediaStop') cmd('stop')
+    if (k === 'v' && !e.repeat && !e.altKey && room && !usingPC) listening.hush()
     if (k === 'g') show({ type: 'group' })
     if (k === 'q') go('Queue')
     if (k === 'm') cmd('mute', { group: group.length > 1, value: !now.mute })
@@ -560,7 +565,9 @@ function App({ loaded }) {
     window.addEventListener('keydown', hotkeys)
     return () => window.removeEventListener('keydown', hotkeys)
   })
+  const listening = useListening({ prefs, ask, notify, choose, reload, poll, group, room, pending })
   const data = {
+    listening,
     go,
     back,
     route,
@@ -695,10 +702,14 @@ function App({ loaded }) {
             )}
           </label>
           <span className="space" />
-          <button className="net" onClick={() => go('Speakers')} title={err || 'Speaker connection'}>
-            <i className={rooms.length && !err ? 'online' : ''} />
-            {err ? 'Offline' : rooms.length ? 'Sonos connected' : finding ? 'Searching…' : 'No rooms'}
-          </button>
+          {listening.sharing > 0 || (listening.previous && page !== 'Speakers') ? (
+            <ListeningStatus />
+          ) : (
+            <button className="net" onClick={() => go('Speakers')} title={err || 'Speaker connection'}>
+              <i className={rooms.length && !err ? 'online' : ''} />
+              {err ? 'Offline' : rooms.length ? 'Sonos connected' : finding ? 'Searching…' : 'No rooms'}
+            </button>
+          )}
           <Icon title="Keyboard shortcuts" onClick={() => show({ type: 'help' })}>
             <Keyboard />
           </Icon>
@@ -735,7 +746,7 @@ function App({ loaded }) {
             ) : page === 'Settings' ? (
               <LibrarySettings />
             ) : page === 'Speakers' ? (
-              <GroupDialog full />
+              <Speakers />
             ) : (
               <View />
             )}
@@ -864,6 +875,7 @@ function Modal({ m }) {
             ['← / →', 'Skip 15 seconds'],
             ['Shift ← / →', 'Previous or next track'],
             ['G', 'Group and move'],
+            ['V', 'Quiet or restore this group'],
             ['M', 'Mute output'],
             ['Q', 'Open full queue'],
             ['Alt ←', 'Go back'],

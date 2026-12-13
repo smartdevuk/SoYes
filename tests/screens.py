@@ -48,7 +48,7 @@ if __name__=='__main__':
   w.goto(sys.stdin.readline().strip());w.wait_for_timeout(550)
   def snap(name,actual=True):
    w.wait_for_timeout(300)
-   w.screenshot(path=str(root/'docs'/(name+'.png')) if actual else '/tmp/'+name+'.png')
+   w.screenshot(path=str(root/'docs'/(name+'.png')) if actual else str(root/'out'/(name+'.png')))
   snap('home')
   w.get_by_text('Group & move',exact=True).click(timeout=3000);snap('rooms');w.keyboard.press('Escape')
   for label,name in [('System','system'),('Music','music'),('Podcasts','podcasts'),('Radio','radio'),('Settings','settings'),('Home','large')]:
