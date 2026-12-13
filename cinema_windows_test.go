@@ -45,6 +45,8 @@ func exerciseWebView(t *testing.T, online bool) {
 	api["rooms"] = api["discover"]
 	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if online && (r.URL.Path == "/movie/test/audio" || r.URL.Path == "/movie/test/video") {
+			w.Header().Set("Content-Type", "video/mp4")
+			w.Header().Set("Cache-Control", "private, no-store")
 			r.URL.Path = "/timing.mp4"
 		}
 		if !strings.HasPrefix(r.URL.Path, "/api/") {

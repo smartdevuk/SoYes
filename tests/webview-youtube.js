@@ -10,7 +10,28 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
   const pause = (ms) => new Promise((done) => setTimeout(done, ms))
   const get = (q) => document.querySelector(q)
+  let opened = 0,
+    pushed = 0,
+    sound,
+    context
+  const fetchAPI = window.fetch.bind(window)
+  window.fetch = (...args) => {
+    if (args[0] === '/api/film.open') opened++
+    if (args[0] === '/api/film.push') pushed++
+    return fetchAPI(...args)
+  }
+  const NativeAudio = window.Audio
+  window.Audio = function (...args) {
+    sound = new NativeAudio(...args)
+    return sound
+  }
+  const NativeContext = window.AudioContext
+  window.AudioContext = function (...args) {
+    context = new NativeContext(...args)
+    return context
+  }
   const errors = []
+  window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason?.name)))
   window.addEventListener('error', (e) => errors.push(String(e.message)))
   const check = (ok, why) => {
     if (!ok) throw Error(why)
@@ -72,6 +93,21 @@ window.addEventListener('DOMContentLoaded', async () => {
     check(!errors.length, 'UI error')
     testDone(JSON.stringify({ ok: true, elapsed }))
   } catch (e) {
-    testDone(JSON.stringify({ ok: false, error: e.message, errors }))
+    const media = (el) =>
+      el && [el.currentTime, el.readyState, el.paused, el.seeking, el.error?.code]
+    testDone(
+      JSON.stringify({
+        ok: false,
+        error: e.message,
+        errors,
+        status: get('.filmStatus')?.textContent,
+        control: get('.moviePlay')?.textContent,
+        opened,
+        pushed,
+        context: context?.state,
+        video: media(get('.videoSync video')),
+        sound: media(sound),
+      }),
+    )
   }
 })
