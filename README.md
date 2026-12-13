@@ -21,7 +21,7 @@ SoYes 3.4.0 supports Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Run
 
 **[Check for updates](GUIDE.md#check-for-updates)** in Settings. Optionally check once a day while SoYes is open. You choose when to install a release.
 
-## A few things to try in 3.2
+## A few things to try
 
 - **Fit a mix to the time you have.** Pick 20 minutes in Quick Play. SoYes chooses whole songs from your library, shows the total and lets you save the result. See estimated start times in a normal playing queue.
 - **Answer the door.** Press **V** to turn the playing group down for a moment. Press it again to restore just the rooms that still have the quieter levels.
