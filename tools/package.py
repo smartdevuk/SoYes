@@ -35,7 +35,7 @@ def licenses():
         data += notice(dep, path)
         if dep.endswith('/go-webview2'):
             data += notice('Microsoft WebView2Loader', module/'webviewloader/sdk/LICENSE.txt')
-    for dep in ['react','react-dom','scheduler','qrcode.react','lucide-react','@fontsource-variable/inter',
+    for dep in ['react','react-dom','scheduler','qrcode.react','lucide-react','media-captions','@fontsource-variable/inter',
                 '@fontsource-variable/space-grotesk','@fontsource/ibm-plex-mono']:
         data += notice(dep, Path('node_modules')/dep/'LICENSE')
     data += '\n\nQR Code generator library (TypeScript)\nCopyright (c) Project Nayuki. MIT licence as reproduced above.\n'

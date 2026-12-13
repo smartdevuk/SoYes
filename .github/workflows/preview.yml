@@ -32,6 +32,11 @@ jobs:
           node --test (Get-ChildItem tests -Filter '*.mjs' | ForEach-Object FullName)
           go vet ./...
           go test ./...
+      - name: Verify fullscreen video on Windows in an isolated WebView2 profile
+        env:
+          SOYES_WEBVIEW_TEST: '1'
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--autoplay-policy=no-user-gesture-required'
+        run: go test -run '^TestWebViewMovie$' -v -count=1 -timeout 110s .
       - name: Verify the preview download checksums
         run: |
           $ErrorActionPreference = 'Stop'

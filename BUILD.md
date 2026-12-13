@@ -64,3 +64,12 @@ The video test uses generated sound and a simulated receiver. It checks the enco
 ## Regenerate the 20-second sync check
 
 After building the UI, install Playwright for Python and its Chromium browser, or set `CHROME_BIN`. Install FFmpeg with libx264 and run `python3 tools/sync_check.py`. This generates [SoYes-Sync-Check.mp4](docs/SoYes-Sync-Check.mp4) from the project fonts, vector mark and synthesised chimes, then checks the centre crossings and chime onsets in the encoded file. The file is a visual reference. The timing you hear depends on the device and room.
+
+
+### Video player regression checks
+
+Run `tests/browser.py player.py` with the same Python environment as `film.py` for the built-in clip, single seek on release, room volume, subtitles, fullscreen frame checks and the tab-player controls. The source and speaker endpoints are simulated.
+
+For a real encoder and decoder test, set `SOYES_WATCH_BROWSER` to the path to Python with Playwright, set `CHROME_BIN` to Chrome and make FFmpeg available. Run `go test -run TestWatch -v -count=1 .` in the repository root. Add `SOYES_TEST_CHROME_TAB=1` to share a generated clock and tone between two isolated headless Chrome tabs. This test measures picture delay, decodes the MP3 and verifies shutdown.
+
+On a disposable Windows desktop, set `SOYES_WEBVIEW_TEST=1` and `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--autoplay-policy=no-user-gesture-required` for `go test -run TestWebViewMovie -v -count=1 .`. This uses the native WebView2 shell, temporary browser data and simulated rooms. It checks picture frames, double entry from maximised and restored windows, Escape, a paused jump and closing the player.

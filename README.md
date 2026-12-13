@@ -6,15 +6,15 @@ Free and open source. [MIT licence](LICENSE) for SoYes code. No SoYes account or
 
 **A Windows controller for Sonos and the music on your network.** Pick a room, start a mix and bring in another speaker without leaving your library.
 
-**[Download SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/releases/download/v0.2.0-preview.1/SoYes-Setup-0.2.0-x64.exe)** · [Portable ZIP](https://github.com/smartdevuk/SoYes/releases/download/v0.2.0-preview.1/SoYes-0.2.0-windows-x64.zip) · [Checksums](downloads/SHA256SUMS) · [Setup and troubleshooting](GUIDE.md)
+**[Download SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/releases/download/v0.2.1-preview.1/SoYes-Setup-0.2.1-x64.exe)** · [Portable ZIP](https://github.com/smartdevuk/SoYes/releases/download/v0.2.1-preview.1/SoYes-0.2.1-windows-x64.zip) · [Checksums](downloads/SHA256SUMS) · [Setup and troubleshooting](GUIDE.md)
 
-The 0.2.0 preview supports Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Setup installs for your Windows account, adds a Start menu shortcut and offers an optional desktop shortcut. The installer and application are unsigned.
+The 0.2.1 preview supports Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Setup installs for your Windows account, adds a Start menu shortcut and offers an optional desktop shortcut. The installer and application are unsigned.
 
 [![SoYes playing After Dark, with two rooms linked, six Quick Play mixes, recently played items and the queue](docs/home.png)](docs/home.png)
 
 ### First listen
 
-1. Close SoYes if it’s already running, open **SoYes-Setup-0.2.0-x64.exe** and select **Install**. For the portable edition, extract the ZIP and open **SoYes.exe**. Both editions use the same settings and index.
+1. Close SoYes if it’s already running, open **SoYes-Setup-0.2.1-x64.exe** and select **Install**. For the portable edition, extract the ZIP and open **SoYes.exe**. Both editions use the same settings and index.
 2. Connect to the same private network as your Sonos system. Allow private network access if Windows prompts. You can also choose **This PC** for local listening.
 3. In **Settings → Add music**, paste a folder that opens in File Explorer, for example `\\NAS\Music`. Choose **Save & scan**. Add audiobooks as a separate folder.
 4. Pick a room, check the volume and click a **Quick Play** mix. Right-click it to preview the selection or save it as a playlist.
@@ -25,17 +25,21 @@ The 0.2.0 preview supports Windows 10 and 11 x64 with the [Microsoft Edge WebVie
 - **Answer the door.** Press **V** to turn the playing group down for a moment. Press it again to restore just the rooms that still have the quieter levels.
 - **Set up breakfast once.** Save your rooms, volumes, optional music, EQ and sleep timer in a scene. Review the changes before moving rooms or raising levels.
 - **See what’s playing around the house.** Open **Speakers** for separate playback controls, or confirm **Pause all**.
-- **Watch a local video with sound on Sonos.** [Measure the delay by ear](GUIDE.md#video-sync) and hold back the picture. It works with supported files in SoYes. Other video apps keep their own timing.
+- **Watch with Sonos.** Open **Video** for local files, full screen, preview scrubbing, subtitles and [room-by-room timing](GUIDE.md#video-sync). The beta tab player can delay a shared Chrome or Edge tab by up to three seconds.
 
 [![SoYes planning a mix with whole tracks to fit 15 minutes](docs/timed.png)](docs/timed.png)
 
-## Check lip sync in 20 seconds
+## Watch with Sonos
 
-[Download the timing clip](https://github.com/smartdevuk/SoYes/releases/download/v0.2.0-preview.1/SoYes-Sync-Check.mp4) (1.5 MB, MP4). Open it in **Speakers → Rooms → Sync a local video**. Check the volume first. This replaces the current source. Use **Measure** to estimate how long sound takes to arrive, then play the clip.
+[![SoYes Video with the selected rooms, local video and browser tools](docs/video.png)](docs/video.png)
+
+Choose **Video → Try the 20s clip** to check lip sync without downloading a file. Check the room volume, connect the soundtrack and use **Measure** for a starting estimate. Connecting replaces the current source. You can also [download the timing clip](docs/SoYes-Sync-Check.mp4).
 
 The chime should sound as the dot crosses the centre. If the dot gets there first, delay the picture a little more. If you hear the chime first, bring it forward. SoYes remembers the setting for the main room. [How it works and what can affect it](GUIDE.md#video-sync)
 
 [![SoYes playing the timing reference with a room-specific picture delay](docs/film.png)](docs/film.png)
+
+Search YouTube or paste a link to open it in your browser. For other videos you have permission to share, choose **Open tab player** and share one tab with audio. Use the original tab to play, pause and seek. See the [browser guide](GUIDE.md#watch-a-browser-tab-beta) for the limits.
 
 ## Listen together
 

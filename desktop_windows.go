@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -31,20 +32,39 @@ func showError(s string) {
 	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(msg)), uintptr(unsafe.Pointer(title)), 0x30)
 }
 func window(link, dir string) error {
-	if version, err := webviewloader.GetInstalledVersion(); err != nil || version == "" {
-		return fmt.Errorf("Microsoft Edge WebView2 Runtime is required. Install the Evergreen Runtime from Microsoft, then reopen SoYes.")
-	}
-	v := webview.NewWithOptions(webview.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(dir, "webview"), WindowOptions: webview.WindowOptions{Title: "SoYes", Width: 1250, Height: 700, Center: true, IconId: 2}})
-	if v == nil {
-		return fmt.Errorf("Could not start the window. Install Microsoft Edge WebView2 Runtime and reopen SoYes.")
+	v, err := newDesktop(link, dir)
+	if err != nil {
+		return err
 	}
 	defer v.Destroy()
-	v.SetSize(930, 610, webview.HintMin)
-	dark := int32(1)
-	hwnd := uintptr(v.Window())
-	syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute").Call(hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4)
-	user32.NewProc("ShowWindow").Call(hwnd, 3)
 	v.Navigate(link)
 	v.Run()
 	return nil
+}
+
+func newDesktop(link, dir string) (webview.WebView, error) {
+	if version, err := webviewloader.GetInstalledVersion(); err != nil || version == "" {
+		return nil, fmt.Errorf("Microsoft Edge WebView2 Runtime is required. Install the Evergreen Runtime from Microsoft, then reopen SoYes.")
+	}
+	v := webview.NewWithOptions(webview.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(dir, "webview"), WindowOptions: webview.WindowOptions{Title: "SoYes", Width: 1250, Height: 700, Center: true, IconId: 2}})
+	if v == nil {
+		return nil, fmt.Errorf("Could not start the window. Install Microsoft Edge WebView2 Runtime and reopen SoYes.")
+	}
+	v.SetSize(930, 610, webview.HintMin)
+	dark := int32(1)
+	hwnd := uintptr(v.Window())
+	_, session, _ := strings.Cut(link, "?session=")
+	screen := &cinemaWindow{hwnd: hwnd}
+	if err := v.Bind("soyesMovieFullscreen", func(token string, enabled bool) (bool, error) {
+		if session == "" || token != session {
+			return false, fmt.Errorf("Open the video in SoYes.")
+		}
+		return screen.set(enabled)
+	}); err != nil {
+		v.Destroy()
+		return nil, err
+	}
+	syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute").Call(hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4)
+	user32.NewProc("ShowWindow").Call(hwnd, 3)
+	return v, nil
 }
