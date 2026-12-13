@@ -36,7 +36,7 @@ def target(page, link):
             releases.add(link)
             validate(parts.netloc == 'github.com' and parts.path.startswith('/smartdevuk/'), link)
             if parts.path.startswith('/smartdevuk/Wave/'):
-                validate(bool(re.fullmatch(r'/smartdevuk/Wave/releases/download/(?:v3\.3\.0/(?:SoYes-3\.3\.0\.apk|SHA256SUMS)|v3\.0\.0/SoYes-3\.0\.0\.apk)', parts.path)), link)
+                validate(bool(re.fullmatch(r'/smartdevuk/Wave/releases/download/v3\.3\.0/(?:SoYes-3\.3\.0\.apk|SHA256SUMS)', parts.path)), link)
             elif parts.path.startswith('/smartdevuk/SoYes/'):
                 validate(bool(re.fullmatch(r'/smartdevuk/SoYes/releases/download/v3\.3\.0/(?:SoYes-Setup-3\.3\.0-x64\.exe|SoYes-3\.3\.0-windows-x64\.zip|SHA256SUMS)', parts.path)), link)
             else:
@@ -117,9 +117,13 @@ for page, doc in docs.items():
     for s in doc.xpath('//*[@data-slide]'):
         validate(s.get('data-src','').split('?')[0] == '/assets/'+s.get('data-slide')+'.webp', (page, 'incorrect screenshot URL'))
 validate(len(docs['/'].xpath('//*[@data-screen]'))==3,'device count')
-validate(len(releases)==11,('unexpected release count',sorted(releases)))
-validate('https://github.com/smartdevuk/Wave/releases/download/v3.3.0/SoYes-3.3.0.apk' in releases,
-         'missing Android 3.3 APK')
+validate(len(releases)==10,('unexpected release count',sorted(releases)))
+apk = 'https://github.com/smartdevuk/Wave/releases/download/v3.3.0/SoYes-3.3.0.apk'
+for page in ('/', '/android/'):
+    doc = docs[page]
+    validate(doc.xpath('//a[@data-file="apk" or contains(@href,".apk")]/@href') == [apk],
+             (page, 'offer exactly one current Android APK'))
+validate(docs['/'].xpath('//*[@id="qr"]//a/@href') == ['/android/'], 'QR panel should open the Android download page')
 validate('Watch in SoYes' in docs['/guides/video-sync/'].text_content(), 'missing Android player guide')
 validate((repo/'ui/timedMix.mjs').read_text(encoding='utf-8').strip() in (root/'mix.js').read_text(encoding='utf-8'),'mix selector is out of sync')
 validate((repo/'docs/SoYes-Sync-Check.mp4').read_bytes()==(root/'assets/SoYes-Sync-Check.mp4').read_bytes(),'incorrect reference video')
