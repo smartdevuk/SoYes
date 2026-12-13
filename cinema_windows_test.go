@@ -123,6 +123,34 @@ func exerciseWebView(t *testing.T, online bool) {
 	if err = v.Bind("testNormal", func() { user32.NewProc("ShowWindow").Call(hwnd, 9) }); err != nil {
 		t.Fatal(err)
 	}
+	// A JS click alone does not always activate Web Audio. Deliver the
+	// confirm button press only to the child under this test's WebView.
+	// This does not move the machine pointer or send any system input.
+	if online {
+		if err = v.Bind("testConfirm", func(x, y int) bool {
+			if x < 0 || y < 0 || x > 32767 || y > 32767 {
+				return false
+			}
+			point := [2]int32{int32(x), int32(y)}
+			if ok, _, _ := user32.NewProc("ClientToScreen").Call(hwnd, uintptr(unsafe.Pointer(&point))); ok == 0 {
+				return false
+			}
+			target, _, _ := user32.NewProc("WindowFromPoint").Call(uintptr(uint32(point[0])) | uintptr(uint64(uint32(point[1]))<<32))
+			if child, _, _ := user32.NewProc("IsChild").Call(hwnd, target); child == 0 {
+				return false
+			}
+			if ok, _, _ := user32.NewProc("ScreenToClient").Call(target, uintptr(unsafe.Pointer(&point))); ok == 0 {
+				return false
+			}
+			coords := uintptr(uint16(point[0])) | uintptr(uint16(point[1]))<<16
+			post := user32.NewProc("PostMessageW")
+			down, _, _ := post.Call(target, 0x0201, 1, coords)
+			up, _, _ := post.Call(target, 0x0202, 0, coords)
+			return down != 0 && up != 0
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	result := ""
 	if err = v.Bind("testDone", func(r string) { result = r; v.Terminate() }); err != nil {
 		t.Fatal(err)

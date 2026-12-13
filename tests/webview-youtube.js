@@ -63,8 +63,31 @@ window.addEventListener('DOMContentLoaded', async () => {
       play.textContent.includes('Studio') && get('.videoSync .cue').textContent.includes('Measure'),
       'room and Measure',
     )
-    play.click()
-    await until(() => get('.moviePlay')?.textContent.includes('Pause'), 'autoplay')
+    const activate = async (button) => {
+      button.focus()
+      button.scrollIntoView({ block: 'nearest' })
+      await pause(180)
+      const r = button.getBoundingClientRect()
+      const x = r.left + r.width / 2,
+        y = r.top + r.height / 2
+      check(document.elementFromPoint(x, y)?.closest('button') === button, 'button covered')
+      const delivered = await testConfirm(
+        Math.round(x * devicePixelRatio),
+        Math.round(y * devicePixelRatio),
+      )
+      if (!delivered) button.click()
+    }
+    await activate(play)
+    await until(() => get('.moviePlay,.enableAudio'), 'confirm')
+    const enabled = await until(
+      () => get('.enableAudio') || get('.moviePlay')?.textContent.includes('Pause'),
+      'autoplay',
+    )
+    if (enabled !== true) {
+      check(!opened && !pushed, 'audio prompt arrived after connecting')
+      await activate(enabled)
+      await until(() => get('.moviePlay')?.textContent.includes('Pause'), 'audio activation')
+    }
     const video = get('.videoSync video')
     await until(() => video.currentTime > (window.liveVideoTest ? 0.8 : 2.6), 'moving picture')
     const elapsed = video.currentTime
@@ -91,7 +114,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     get('.videoSync button[aria-label="Close video"]').click()
     await until(() => !get('.videoSync') && get('.ytChoice'), 'return to results')
     check(!errors.length, 'UI error')
-    testDone(JSON.stringify({ ok: true, elapsed }))
+    check(opened === 1 && pushed > 5, 'missing audio')
+    testDone(JSON.stringify({ ok: true, elapsed, pushed, activation: enabled !== true }))
   } catch (e) {
     const media = (el) =>
       el && [el.currentTime, el.readyState, el.paused, el.seeking, el.error?.code]
