@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { call, useApp } from './shared'
 import { openVideo } from './Video'
+import OnlineVideo, { supportsPanel } from './OnlineVideo'
+import { webDelay } from './online.mjs'
 import { clampDelay } from './picture.mjs'
 import './VideoPage.css'
 
@@ -41,7 +43,10 @@ function ScreenArt() {
         <path fill="#6ecfca88" d="M18 128 74 89 122 118 199 66 260 107 315 72 325 77V180H18Z" />
         <path fill="#287486" d="M15 109 92 61 191 142 258 98 330 149V199H14Z" />
         <path fill="#1d5167" d="M12 142 72 92 167 149 248 93 274 108 323 83 342 96V201H15Z" />
-        <path fill="url(#cinema-scene)" d="M5 90 102 142 139 136 188 155 263 123 330 141 339 201H5Z" />
+        <path
+          fill="url(#cinema-scene)"
+          d="M5 90 102 142 139 136 188 155 263 123 330 141 339 201H5Z"
+        />
         <path fill="#081722" d="M6 152 55 145 155 170 217 152 288 158 332 128V210H6Z" />
         {[42, 68, 118, 166, 207, 266, 290].map((x, i) => (
           <circle key={x} cx={x} cy={30 + ((i * i) % 25)} r="1.1" fill="#b8ffef" />
@@ -75,6 +80,7 @@ export default function VideoPage() {
     [query, edit] = useState(''),
     [invite, setInvite] = useState(null)
   const [tab, state] = useState(null)
+  const [viewer, watch] = useState(null)
   useEffect(() => {
     if (busy) return
     let alive = true,
@@ -99,6 +105,7 @@ export default function VideoPage() {
   }, [busy])
   const pick = () => show({ type: 'group' })
   const delay = room ? clampDelay(prefs.pictureDelay?.[room.coordinator]) : 0
+  const onlineDelay = room ? webDelay(prefs.webPictureDelay?.[room.coordinator] ?? delay) : 0
   const link = /^(https?:\/\/|www\.|youtu\.be\/|youtube\.com\/)/i.test(query.trim())
   async function act(key) {
     if (busy) return
@@ -109,6 +116,10 @@ export default function VideoPage() {
         const r = await fetch('/timing.mp4')
         if (!r.ok) throw Error('Cannot open the timing check.')
         openVideo(new File([await r.blob()], 'SoYes Sync Check.mp4', { type: 'video/mp4' }))
+      } else if (key === 'youtube' && supportsPanel) {
+        if (!room) return pick()
+        if (tab?.live) return notify('Stop sharing the current tab first.')
+        watch({ room, group, output, query: query.trim() })
       } else if (key === 'youtube') {
         await call('film.youtube', { query: query.trim() })
       } else if (key === 'stop') {
@@ -136,7 +147,11 @@ export default function VideoPage() {
             {room ? 'Sound on ' : 'Choose a Sonos room'}
             {room && <b>{output}</b>}
           </span>
-          {room && <small>Picture +{delay} ms</small>}
+          {room && (
+            <small>
+              {supportsPanel ? 'Local video' : 'Picture'} +{delay} ms
+            </small>
+          )}
           <ChevronRight />
         </button>
       </div>
@@ -162,7 +177,9 @@ export default function VideoPage() {
             Local video
           </div>
           <h2>Watch with Sonos</h2>
-          <p>Drop a video here or choose a file. Watch on this screen with the sound in your rooms.</p>
+          <p>
+            Drop a video here or choose a file. Watch on this screen with the sound in your rooms.
+          </p>
           <div className="filmActions">
             <button className="btn primary" onClick={() => openVideo()}>
               <FolderOpen />
@@ -184,16 +201,49 @@ export default function VideoPage() {
           <ScreenArt />
         </button>
       </section>
+      {supportsPanel && (
+        <section className="tabSource onlineSource">
+          <div className="tabIntro">
+            <div>
+              <h2>
+                <MonitorPlay /> YouTube{room && <small>+{onlineDelay} ms</small>}
+              </h2>
+              <p>Watch here with sound on Sonos. Adjust the picture by up to three seconds.</p>
+            </div>
+          </div>
+          <form
+            className="videoSearch"
+            onSubmit={(e) => {
+              e.preventDefault()
+              act('youtube')
+            }}
+          >
+            <Search />
+            <input
+              type="search"
+              aria-label="Search YouTube or paste a video link"
+              placeholder="Search YouTube or paste a video link"
+              maxLength={300}
+              value={query}
+              onChange={(e) => edit(e.target.value)}
+            />
+            <button className="btn primary" disabled={!!busy}>
+              <Play /> Watch in SoYes
+            </button>
+          </form>
+        </section>
+      )}
+      {viewer && <OnlineVideo {...viewer} done={() => watch(null)} />}
       <section className="tabSource">
         <div className="tabIntro">
           <div>
             <h2>
               <MonitorPlay />
-              Browser tab <small>Beta</small>
+              {supportsPanel ? 'Other browser tabs' : 'Browser tab'} <small>Beta</small>
             </h2>
             <p>
-              Open the player in Chrome or Edge. Share a video tab with audio and adjust the picture by
-              up to three seconds.
+              Open the player in Chrome or Edge. Share a video tab with audio and adjust the picture
+              by up to three seconds.
             </p>
           </div>
           {!tab?.live && (
@@ -237,31 +287,36 @@ export default function VideoPage() {
             </button>
           </div>
         )}
-        <form
-          className="videoSearch"
-          onSubmit={(e) => {
-            e.preventDefault()
-            act('youtube')
-          }}
-        >
-          <Search />
-          <input
-            type="search"
-            aria-label="Search YouTube or paste a video link"
-            placeholder="Search YouTube or paste a video link"
-            maxLength={300}
-            value={query}
-            onChange={(e) => edit(e.target.value)}
-          />
-          <button className="btn" disabled={!!busy}>
-            {link || !query.trim() ? 'Open YouTube' : 'Search YouTube'}
-            <ArrowUpRight />
-          </button>
-        </form>
-        <p className="videoFine">
-          YouTube opens in your browser. Only share tabs you have permission to use. Protected media may
-          be unavailable.
-        </p>
+        {!supportsPanel && (
+          <>
+            {' '}
+            <form
+              className="videoSearch"
+              onSubmit={(e) => {
+                e.preventDefault()
+                act('youtube')
+              }}
+            >
+              <Search />
+              <input
+                type="search"
+                aria-label="Search YouTube or paste a video link"
+                placeholder="Search YouTube or paste a video link"
+                maxLength={300}
+                value={query}
+                onChange={(e) => edit(e.target.value)}
+              />
+              <button className="btn" disabled={!!busy}>
+                {link || !query.trim() ? 'Open YouTube' : 'Search YouTube'}
+                <ArrowUpRight />
+              </button>
+            </form>
+            <p className="videoFine">
+              YouTube opens in your browser. Only share tabs you have permission to use. Protected
+              media may be unavailable.
+            </p>
+          </>
+        )}
       </section>
       <details className="videoTips">
         <summary>

@@ -37,6 +37,8 @@ def target(page, link):
             validate(parts.netloc == 'github.com' and parts.path.startswith('/smartdevuk/'), link)
             if parts.path.startswith('/smartdevuk/Wave/'):
                 validate(bool(re.fullmatch(r'/smartdevuk/Wave/releases/download/(?:v3\.3\.0/(?:SoYes-3\.3\.0\.apk|SHA256SUMS)|v3\.0\.0/SoYes-3\.0\.0\.apk)', parts.path)), link)
+            elif parts.path.startswith('/smartdevuk/SoYes/'):
+                validate(bool(re.fullmatch(r'/smartdevuk/SoYes/releases/download/v3\.3\.0/(?:SoYes-Setup-3\.3\.0-x64\.exe|SoYes-3\.3\.0-windows-x64\.zip|SHA256SUMS)', parts.path)), link)
             else:
                 validate('/releases/download/v3.2.0/' in parts.path, link)
         return

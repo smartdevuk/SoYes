@@ -190,6 +190,12 @@ with sync_playwright() as p,site(args.directory) as url:
     expect(tablet.locator('#android-youtube')).to_contain_text('Watch in SoYes')
     expect(tablet.locator('#android-youtube')).to_contain_text('Play on')
     print('PASS Android in-app YouTube steps and direct guide link')
+    tablet.goto(url+'/windows/')
+    tablet.locator('a[href="/guides/video-sync/#windows-youtube"]').first.click()
+    expect(tablet.locator('#windows-youtube')).to_be_in_viewport()
+    expect(tablet.locator('#windows-youtube')).to_contain_text('Watch in SoYes')
+    expect(tablet.locator('#windows-youtube')).to_contain_text('Play on')
+    print('PASS Windows in-app YouTube steps and direct guide link')
     tablet.goto(url+'/guides/video-sync/')
     with tablet.expect_download() as event:
         tablet.locator('a[download]').first.click()

@@ -277,3 +277,38 @@
     flex-basis: 80%;
   }
 }
+
+.onlineSource .videoSearch {
+  margin-top: 16px;
+}
+.onlineSource + .tabSource {
+  padding-block: 22px;
+}
+.onlineSource + .tabSource .tabIntro h2 {
+  font-size: 18px;
+}
+.onlineSource + .tabSource .tabIntro p {
+  font-size: 14px;
+}
+@media (max-height: 820px) {
+  .onlineSource .tabIntro p {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .onlineSource .videoSearch {
+    margin-top: 12px;
+  }
+}
+
+@media (max-height: 670px) {
+  .filmPage {
+    gap: 12px;
+  }
+  .filmPage .cinemaDrop,
+  .filmPage .onlineSource {
+    padding-block: 16px;
+  }
+  .filmPage .filmActions {
+    margin-top: 14px;
+  }
+}

@@ -16,6 +16,11 @@ import (
 // separate profile. Data endpoints serve fixtures only. No discovery, real
 // controller commands, machine input or desktop capture takes place.
 func TestWebViewMovie(t *testing.T) {
+	exerciseWebView(t, false)
+}
+
+func exerciseWebView(t *testing.T, panel bool) {
+	receiver := &testOutput{}
 	if os.Getenv("SOYES_WEBVIEW_TEST") != "1" {
 		t.Skip("Run with SOYES_WEBVIEW_TEST=1 in a disposable Windows desktop")
 	}
@@ -30,9 +35,13 @@ func TestWebViewMovie(t *testing.T) {
 		"queue":          `{"items":[],"total":0}`,
 		"catalog.status": `{"roots":[]}`,
 		"browse":         `{"items":[],"total":0}`,
-		"episodes":       "[]", "podcasts": "[]", "stations": "[]",
+		"catalog.list":   `{"items":[],"total":0}`,
+		"episodes":       `{"items":[],"total":0}`, "podcasts": "[]", "stations": "[]",
 		"film.open": `{"id":"test"}`,
 		"film.push": `{"id":"test","ready":true}`,
+	}
+	if panel {
+		api["load"] = `{"last":"room","pictureDelay":{"room":1800}}`
 	}
 	api["rooms"] = api["discover"]
 	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -43,6 +52,9 @@ func TestWebViewMovie(t *testing.T) {
 		if r.Header.Get("X-SoYes") != a.token {
 			http.Error(w, "Forbidden", 403)
 			return
+		}
+		if panel {
+			receiver.record(r)
 		}
 		value := api[strings.TrimPrefix(r.URL.Path, "/api/")]
 		if value == "" {
@@ -75,15 +87,16 @@ func TestWebViewMovie(t *testing.T) {
 	defer v.Destroy()
 	hwnd := uintptr(v.Window())
 	if err = v.Bind("testPlacement", func() map[string]any {
-		var rect windowRect
+		var rect, client windowRect
 		var info monitorInfo
 		info.Size = uint32(unsafe.Sizeof(info))
 		monitor, _, _ := user32.NewProc("MonitorFromWindow").Call(hwnd, 2)
 		user32.NewProc("GetMonitorInfoW").Call(monitor, uintptr(unsafe.Pointer(&info)))
 		user32.NewProc("GetWindowRect").Call(hwnd, uintptr(unsafe.Pointer(&rect)))
+		user32.NewProc("GetClientRect").Call(hwnd, uintptr(unsafe.Pointer(&client)))
 		zoom, _, _ := user32.NewProc("IsZoomed").Call(hwnd)
 		style, _, _ := user32.NewProc("GetWindowLongW").Call(hwnd, ^uintptr(15))
-		return map[string]any{"zoom": zoom != 0, "border": style&0x00cf0000 != 0, "filled": rect == info.Monitor, "rect": rect}
+		return map[string]any{"zoom": zoom != 0, "border": style&0x00cf0000 != 0, "filled": rect == info.Monitor, "rect": rect, "client": []int32{client.Right, client.Bottom}}
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -94,9 +107,14 @@ func TestWebViewMovie(t *testing.T) {
 	if err = v.Bind("testDone", func(r string) { result = r; v.Terminate() }); err != nil {
 		t.Fatal(err)
 	}
-	timer := time.AfterFunc(65*time.Second, func() { v.Dispatch(v.Terminate) })
+	timer := time.AfterFunc(93*time.Second, func() { v.Dispatch(v.Terminate) })
 	defer timer.Stop()
-	script, err := os.ReadFile("tests/webview-movie.js")
+	scriptName := "tests/webview-movie.js"
+	if panel {
+		receiver.panel(t, v.(*viewerHost))
+		scriptName = "tests/webview-panel.js"
+	}
+	script, err := os.ReadFile(scriptName)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,4 +126,7 @@ func TestWebViewMovie(t *testing.T) {
 		t.Fatalf("WebView2 playback failed or timed out: %s", result)
 	}
 	t.Log(result)
+	if panel {
+		receiver.check(t)
+	}
 }

@@ -7,6 +7,9 @@ require (
 	github.com/hajimehoshi/go-mp3 v0.3.4
 	github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
 	github.com/mewkiz/flac v1.0.13
+	github.com/zzl/go-com v1.5.0
+	github.com/zzl/go-webview2 v0.0.0-20230129130204-9df4a7d166d5
+	github.com/zzl/go-win32api/v2 v2.0.1
 	golang.org/x/sys v0.0.0-20220712014510-0a85c31ab51e
 )
 

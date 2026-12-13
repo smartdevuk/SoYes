@@ -21,7 +21,7 @@ import { Movie } from './movie.mjs'
 import { clampDelay, estimate } from './picture.mjs'
 import './Video.css'
 
-function Delay({ movie, accept, done }) {
+export function Delay({ movie, accept, done, maximum = 8000 }) {
   const [phase, set] = useState('idle'),
     [count, total] = useState(0),
     [value, result] = useState(),
@@ -82,7 +82,7 @@ function Delay({ movie, accept, done }) {
         set('retry')
         return
       }
-      result(n)
+      result(Math.min(n, maximum))
       set('result')
     } else {
       total(samples.current.length)
@@ -111,6 +111,9 @@ function Delay({ movie, accept, done }) {
       </p>
       {phase === 'result' && (
         <>
+          {maximum === 3000 && value === maximum && (
+            <p>Three seconds is the limit for this player. Check the timing before using it.</p>
+          )}
           <button
             className={'btn pulseCheck ' + check}
             onClick={compare}
@@ -129,8 +132,8 @@ function Delay({ movie, accept, done }) {
             </button>
             <button
               className="btn"
-              disabled={!!check || value === 8000}
-              onClick={() => result(clampDelay(value + 50))}
+              disabled={!!check || value === maximum}
+              onClick={() => result(Math.min(maximum, clampDelay(value + 50)))}
             >
               Later <ArrowRight />
             </button>

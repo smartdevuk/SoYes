@@ -323,12 +323,12 @@ function HomePage() {
           <Tiles items={lists.slice(0, 6)} />
         </Section>
       )}
-      {!!shows.data?.items.length && (
+      {!!shows.data?.items?.length && (
         <Section title="Latest episodes" icon={Podcast} action="Podcasts" onClick={() => go('Podcasts')}>
           <Rows items={shows.data.items} compact />
         </Section>
       )}
-      {albums.data?.items.length > 0 && (
+      {albums.data?.items?.length > 0 && (
         <Section title="Recently added" icon={Disc3} action="Albums" onClick={() => go('Music')}>
           <Tiles items={albums.data.items} />
         </Section>

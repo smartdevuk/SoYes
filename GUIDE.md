@@ -2,17 +2,17 @@
 
 ## Install on Windows
 
-Download [SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-3.2.0-x64.exe). The installer and application are unsigned. Check the SHA-256 of the download against [SHA256SUMS](downloads/SHA256SUMS). From the download directory in PowerShell, run
+Download [SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-3.3.0-x64.exe). The installer and application are unsigned. Check the SHA-256 of the download against [SHA256SUMS](downloads/SHA256SUMS). From the download directory in PowerShell, run
 
 ```powershell
-Get-FileHash .\SoYes-Setup-3.2.0-x64.exe -Algorithm SHA256
+Get-FileHash .\SoYes-Setup-3.3.0-x64.exe -Algorithm SHA256
 ```
 
 Close any running copy of SoYes and run Setup. Choose the optional desktop shortcut if you want one. Setup installs for your account in `%LOCALAPPDATA%\Programs\SoYes`. Launch SoYes from Start. Installation does not require an administrator account or change your firewall settings.
 
 SoYes requires Windows 10 or 11 x64 with Microsoft Edge WebView2. If Setup cannot find WebView2, it will offer to open [Microsoft’s download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Install the Evergreen Runtime and run Setup again.
 
-The [portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-3.2.0-windows-x64.zip) contains the same application. Extract the ZIP and launch **SoYes.exe**. Both editions read the same profile, so you can move from portable to installed without reimporting the library.
+The [portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-3.3.0-windows-x64.zip) contains the same application. Extract the ZIP and launch **SoYes.exe**. Both editions read the same profile, so you can move from portable to installed without reimporting the library.
 
 To remove an installed copy, close SoYes and select **SoYes → Uninstall** in Windows Settings under **Apps**. Your music, playlists and profile in `%LOCALAPPDATA%\SoYes` remain available. To remove the portable edition, delete the extracted copy.
 
@@ -83,16 +83,25 @@ Drag the timeline to preview a frame. Release once to jump. The picture holds at
 | **M** | Mute or unmute the selected rooms |
 | **C** | Load a local UTF-8 SRT or WebVTT subtitle file, then toggle it |
 
+### Watch YouTube in SoYes
+
+1. Choose your room or group and open **Video**. Search YouTube or paste a video link and choose **Watch in SoYes**. Complete any YouTube prompts, then choose a video.
+2. Check the room volume and select **Play on** your room. This replaces what is playing there. YouTube stays inside the app. No browser sharing, microphone, separate player or phone is needed.
+3. If a mouth moves before you hear a word, move the picture **later** with **+**. If the sound comes first, use **−**. For a starting estimate, choose **Measure** and tap at the first of each pair of notes. Apply the estimate, then press **Play**. YouTube remembers its own setting per main room from 0 to 3 seconds. A new room starts with its local film delay, capped at 3 seconds.
+4. Drag YouTube’s timeline or use the ten-second skip buttons. After a jump the speakers need a moment to finish buffered sound. Use the full-screen control on the video and press **Esc** to return. The top bar lets you go back, search again or close the player. Closing ends the room stream.
+
+The YouTube page runs in its own Microsoft Edge WebView2 profile. YouTube receives the search or link and may store site data, including your consent choices. Your SoYes controls and music library stay in the main app. A short rolling picture buffer stays in memory. The sound goes to the selected speakers over local HTTP. Use a trusted network. Protected videos, sign-in requirements, restricted playback or a slow connection can prevent playback. Try a public video and keep the player visible.
+
 ### Watch a browser tab (beta)
 
-1. On the **Video** page, enter a YouTube search or paste a video link. This opens YouTube in your default browser. You can also start with an ordinary video tab in Chrome or Edge. Pause the source while you connect.
+1. For another site, open a video in a desktop Chrome or Edge tab. Pause the source while you connect. In SoYes open **Video → Other browser tabs**.
 2. Choose **Open tab player**. If the default browser is unsupported, use **Copy link** and paste it into desktop Chrome or Edge on this computer. The private link works once for five minutes.
 3. Choose **a single tab** and turn on **Share tab audio**. Connecting replaces the selected rooms’ playback. Once the player says **Live**, press play in the original tab and return to the SoYes browser player. Control the source in its own tab.
 4. Adjust the picture by up to **3 seconds** in the tab player. The starting value comes from the main room, capped at three seconds. The browser adds some processing time. If you see an action first, increase the delay. If you hear it first, reduce it.
 5. To check timing on the live connection, pause the original tab and choose **Check timing → Play test note**. If the ring lights up first, choose **Ring first**. If the note comes first, choose **Sound first**. Repeat as needed and choose **Done**. The adjustment lasts for this player session. Use **−** or **+** to change the delay by 50 ms while watching. Press **F** for full screen.
 6. Choose **Stop sharing** in the player or in SoYes. Closing SoYes also closes the relay.
 
-The browser asks for access to a tab you choose. It processes the picture in a short rolling memory buffer and sends only the soundtrack to Sonos via this computer. No microphone or recording file is needed. Search terms go to YouTube when you open a search. The original site runs in the browser with its own controls and account settings. Share only content you have permission to use. Protected media, some browsers and rooms with longer delays may not work. Keep the player tab in front while watching.
+The browser asks for access to a tab you choose. It processes the picture in a short rolling memory buffer and sends only the soundtrack to Sonos via this computer. No microphone or recording file is needed. The original site runs in the browser with its own controls and account settings. Share only content you have permission to use. Protected media, some browsers and rooms with longer delays may not work. Keep the player tab in front while watching.
 
 ## Music and audiobooks
 

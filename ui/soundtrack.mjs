@@ -17,7 +17,7 @@ export class Soundtrack {
   tick() {
     this.onStatus?.(this.ready, this.connected)
   }
-  async start(url, stream) {
+  async start(url, stream, panelClock) {
     try {
       const Context = window.AudioContext || window.webkitAudioContext
       if (!Context) throw Error('This desktop player does not support Web Audio.')
@@ -30,7 +30,9 @@ export class Soundtrack {
       if (!ctx.audioWorklet || ![44100, 48000].includes(ctx.sampleRate))
         throw Error('Video sync needs Web Audio at 44.1 or 48 kHz.')
       const resume = ctx.resume()
-      if (!stream) this.sound.src = url
+      if (panelClock && ctx.sampleRate !== 44100)
+        throw Error('The YouTube viewer needs a 44.1 kHz audio context.')
+      if (!stream && !panelClock) this.sound.src = url
       this.worker = new Worker('/film-worker.js')
       const workerReady = new Promise((resolve, reject) => {
         this.worker.onmessage = ({ data }) => {
@@ -56,17 +58,30 @@ export class Soundtrack {
       await Promise.all([resume, workerReady, ctx.audioWorklet.addModule('/film-tap.js')])
       if (this.closed) return
       this.node = new AudioWorkletNode(ctx, 'soyes-soundtrack', {
+        processorOptions: { panel: Boolean(panelClock) },
         outputChannelCount: [2],
         channelCount: 2,
         channelCountMode: 'explicit',
       })
-      this.source = stream
-        ? ctx.createMediaStreamSource(stream)
-        : ctx.createMediaElementSource(this.sound)
+      if (panelClock) {
+        // Keep the same audio clock and encoder alive while the room
+        // connects, while paused and during the measurement cues.
+        this.source = ctx.createConstantSource()
+        this.source.offset.value = 0
+        this.source.start()
+      } else {
+        this.source = stream
+          ? ctx.createMediaStreamSource(stream)
+          : ctx.createMediaElementSource(this.sound)
+      }
       this.source.connect(this.node)
       this.node.onprocessorerror = () => this.fault('Audio processing stopped.')
       this.node.port.onmessage = ({ data }) => {
         if (this.closed) return
+        if (panelClock && data.stamp) {
+          panelClock(data.stamp)
+          return
+        }
         if (++this.sent - this.received > 15) {
           this.fault('This device cannot encode the soundtrack fast enough.')
           return

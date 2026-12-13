@@ -1,0 +1,244 @@
+.panelDialog {
+  overflow: hidden;
+  background: #0c1219;
+}
+.panelShell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+.panelBar,
+.panelDock,
+.panelTransport,
+.panelOffset,
+.panelVolume,
+.panelOutput,
+.panelBar form,
+.panelPrompt,
+.panelSurface > span {
+  display: flex;
+  align-items: center;
+}
+.panelBar,
+.panelDock {
+  padding: 10px clamp(14px, 2vw, 34px);
+  gap: 16px;
+  background: #0f151d;
+}
+.panelBar {
+  border-bottom: 1px solid var(--soft);
+}
+.panelBar > b {
+  font: 700 18px var(--head);
+  letter-spacing: -0.035em;
+}
+.panelBar form {
+  gap: 11px;
+  flex: 1;
+  max-width: 625px;
+  margin-inline: auto;
+  align-items: center;
+  padding: 0 6px 0 13px;
+  border-radius: 11px;
+  background: #080d12;
+  color: var(--muted);
+  border: 1px solid var(--soft);
+}
+.panelBar form:focus-within {
+  border-color: var(--mint);
+}
+.panelBar form svg,
+.panelOutput svg,
+.panelPrompt svg,
+.panelSurface svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.panelBar form input[type='search'] {
+  min-width: 45px;
+  flex: 1;
+  background: transparent;
+  color: var(--fg);
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  outline: 0;
+  width: auto;
+  height: 38px;
+}
+.panelBar form button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: var(--mint);
+}
+.panelBar form button:hover,
+.panelBar form button:focus-visible {
+  background: #3ce1c91a;
+}
+.panelOutput {
+  gap: 10px;
+  min-width: 0;
+  max-width: 23vw;
+  font-size: 14px;
+}
+.panelOutput b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.panelOutput svg,
+.panelPrompt svg,
+.panelSurface svg {
+  color: var(--mint);
+}
+.panelSurface {
+  min-width: 0;
+  background: #05070a;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.panelSurface > span,
+.panelPrompt {
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.panelDock {
+  justify-content: space-between;
+  border-top: 1px solid var(--soft);
+  min-height: 72px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.panelDock .btn {
+  min-height: 40px;
+}
+.panelPrompt {
+  flex: 1;
+}
+.panelTransport,
+.panelVolume,
+.panelOffset {
+  gap: 8px;
+}
+.panelTransport button.panelPlay {
+  width: 48px;
+  height: 48px;
+  color: #081410;
+  background: var(--mint);
+  border-radius: 50%;
+}
+.panelTransport .panelPlay svg {
+  fill: currentColor;
+  width: 20px;
+}
+.panelTransport button.panelPlay:hover {
+  background: #70ffe3;
+}
+.panelVolume input[type='range'] {
+  accent-color: var(--mint);
+  width: clamp(78px, 9vw, 140px);
+}
+.panelOffset label {
+  display: flex;
+  flex-direction: column;
+  min-width: clamp(155px, 16vw, 255px);
+  gap: 3px;
+}
+.panelOffset label span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #c1cedc;
+  font-size: 12px;
+}
+.panelOffset output {
+  font: 500 13px var(--mono);
+  color: var(--mint);
+}
+.panelOffset input[type='range'] {
+  accent-color: var(--mint);
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  cursor: pointer;
+  height: 23px;
+}
+.panelHint {
+  width: 100%;
+  text-align: center;
+  color: var(--mint);
+  font-size: 13px;
+}
+.panelHint:empty {
+  display: none;
+}
+.panelFull .panelBar,
+.panelFull .panelDock {
+  display: none;
+}
+.panelFull .panelShell {
+  grid-template-rows: minmax(0, 1fr);
+}
+.panelTest .panelSurface {
+  visibility: hidden;
+  display: none;
+}
+.panelTest .panelBar,
+.panelTest .panelDock {
+  visibility: hidden;
+  pointer-events: none;
+}
+.panelTest .cue {
+  z-index: 3;
+}
+.panelConnect {
+  max-width: 45vw;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.panelDialog .lucide-loader-circle {
+  animation: panelTurn 1.2s linear infinite;
+}
+@keyframes panelTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panelDialog .lucide-loader-circle {
+    animation: none;
+  }
+}
+@media (max-width: 1000px) {
+  .panelBar,
+  .panelDock {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .panelVolume,
+  .panelOffset,
+  .panelTransport {
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .panelBar > b,
+  .panelVolume input[type='range'] {
+    display: none;
+  }
+  .panelOffset .btn svg {
+    display: none;
+  }
+  .panelOffset label {
+    min-width: 132px;
+  }
+}

@@ -2,7 +2,7 @@ name: Windows release checks
 on:
   workflow_dispatch:
   push:
-    branches: [build/release-3.2]
+    branches: [build/release-3.3]
 
 permissions:
   contents: read
@@ -36,7 +36,12 @@ jobs:
         env:
           SOYES_WEBVIEW_TEST: '1'
           WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--autoplay-policy=no-user-gesture-required'
-        run: go test -run '^TestWebViewMovie$' -v -count=1 -timeout 110s .
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          # Each native message loop runs on its own STA and process.
+          go test -run '^TestWebViewMovie$' -v -count=1 -timeout 110s .
+          go test -run '^TestWebViewPanel$' -v -count=1 -timeout 110s .
       - name: Verify the release download checksums
         run: |
           $ErrorActionPreference = 'Stop'
@@ -47,5 +52,5 @@ jobs:
             $file = if ($name -eq 'SoYes.exe') { "out/portable/$name" } else { "downloads/$name" }
             if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $sum) { throw "Digest mismatch for $name" }
           }
-      - name: Test upgrade from 0.2.0, repair and uninstall in the disposable runner
+      - name: Test upgrade from 3.2.0, repair and uninstall in the disposable runner
         run: python tests/windows_setup.py -v

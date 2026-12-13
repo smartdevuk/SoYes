@@ -33,7 +33,9 @@ def licenses():
         module = Path(subprocess.check_output(['go', 'list', '-m', '-f', '{{.Dir}}', dep], text=True).strip())
         path = next(p for p in (module/'LICENSE', module/'UNLICENSE', module/'LICENSE.txt',module/'LICENSE.md') if p.exists())
         data += notice(dep, path)
-        if dep.endswith('/go-webview2'):
+        if dep == 'github.com/zzl/go-win32api/v2':
+            data += '\nUnmodified source for the Windows API bindings (MPL-2.0) is available at https://github.com/zzl/go-win32api/tree/v2.0.1\n'
+        if dep == 'github.com/jchv/go-webview2':
             data += notice('Microsoft WebView2Loader', module/'webviewloader/sdk/LICENSE.txt')
     for dep in ['react','react-dom','scheduler','qrcode.react','lucide-react','media-captions','@fontsource-variable/inter',
                 '@fontsource-variable/space-grotesk','@fontsource/ibm-plex-mono']:

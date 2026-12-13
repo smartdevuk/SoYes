@@ -1,10 +1,19 @@
 // Loaded only by TestWebViewMovie in a temporary, isolated WebView2 profile.
+window.testErrors = []
+window.addEventListener('error', (e) =>
+  testErrors.push(String(e.error?.stack || e.message).slice(0, 540)),
+)
+window.addEventListener('unhandledrejection', (e) =>
+  testErrors.push(String(e.reason).slice(0, 220)),
+)
 window.addEventListener('DOMContentLoaded', async () => {
   if (!location.hash) return
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
   const get = (selector) => document.querySelector(selector)
   const button = (label) =>
-    [...document.querySelectorAll('button')].find((b) => !b.disabled && b.textContent.trim() === label)
+    [...document.querySelectorAll('button')].find(
+      (b) => !b.disabled && b.textContent.trim() === label,
+    )
   const history = []
   async function until(condition, reason) {
     for (let i = 0; i < 160; i++) {
@@ -21,7 +30,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
   async function picture(video) {
     const bounds = video.getBoundingClientRect()
-    assert(bounds.width >= innerWidth - 4 && bounds.height >= innerHeight - 4, 'video lost its bounds')
+    assert(
+      bounds.width >= innerWidth - 4 && bounds.height >= innerHeight - 4,
+      'video lost its bounds',
+    )
     assert(document.elementFromPoint(innerWidth / 2, innerHeight / 2) === video, 'picture covered')
     const c = document.createElement('canvas')
     c.width = 128
@@ -84,7 +96,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     get('.moviePlay').click()
     await wait(400)
     video.dispatchEvent(new KeyboardEvent('keydown', { key: '7', bubbles: true, cancelable: true }))
-    await until(() => !video.seeking && Math.abs(video.currentTime - 14) < 0.18, 'paused seek wrong')
+    await until(
+      () => !video.seeking && Math.abs(video.currentTime - 14) < 0.18,
+      'paused seek wrong',
+    )
     await picture(video)
     get('.fullButton').click()
     await until(() => get('.fullButton[aria-pressed=true]'), 'reentry failed')
@@ -93,6 +108,26 @@ window.addEventListener('DOMContentLoaded', async () => {
     assert((await testPlacement()).border && !get('.videoSync'), 'close did not restore frame')
     testDone(JSON.stringify({ ok: true, history }))
   } catch (error) {
-    testDone(JSON.stringify({ ok: false, error: error.message, history }))
+    const f = get('.videoSync video')
+    testDone(
+      JSON.stringify({
+        ok: false,
+        error: error.message,
+        history,
+        errors: window.testErrors,
+        body: document.body.innerText.slice(-635),
+        status: f && {
+          state: f.readyState,
+          duration: f.duration,
+          error: f.error?.code,
+          url: f.currentSrc.slice(0, 16),
+        },
+        visibility: document.visibilityState,
+        buttons: [...document.querySelectorAll('.videoSync button')].map((b) => [
+          b.textContent,
+          b.disabled,
+        ]),
+      }),
+    )
   }
 })
