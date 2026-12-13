@@ -35,7 +35,10 @@ def target(page, link):
         if '/releases/download/' in parts.path:
             releases.add(link)
             validate(parts.netloc == 'github.com' and parts.path.startswith('/smartdevuk/'), link)
-            validate(bool(re.search(r'/v(3\.0\.0|3\.2\.0)/',link)),link)
+            if parts.path.startswith('/smartdevuk/Wave/'):
+                validate(bool(re.fullmatch(r'/smartdevuk/Wave/releases/download/(?:v3\.3\.0/(?:SoYes-3\.3\.0\.apk|SHA256SUMS)|v3\.0\.0/SoYes-3\.0\.0\.apk)', parts.path)), link)
+            else:
+                validate('/releases/download/v3.2.0/' in parts.path, link)
         return
     path = unquote(parts.path)
     resource = root/path.lstrip('/')
@@ -113,6 +116,9 @@ for page, doc in docs.items():
         validate(s.get('data-src','').split('?')[0] == '/assets/'+s.get('data-slide')+'.webp', (page, 'incorrect screenshot URL'))
 validate(len(docs['/'].xpath('//*[@data-screen]'))==3,'device count')
 validate(len(releases)==11,('unexpected release count',sorted(releases)))
+validate('https://github.com/smartdevuk/Wave/releases/download/v3.3.0/SoYes-3.3.0.apk' in releases,
+         'missing Android 3.3 APK')
+validate('Watch in SoYes' in docs['/guides/video-sync/'].text_content(), 'missing Android player guide')
 validate((repo/'ui/timedMix.mjs').read_text(encoding='utf-8').strip() in (root/'mix.js').read_text(encoding='utf-8'),'mix selector is out of sync')
 validate((repo/'docs/SoYes-Sync-Check.mp4').read_bytes()==(root/'assets/SoYes-Sync-Check.mp4').read_bytes(),'incorrect reference video')
 validate((root/'assets/soyes-tour.vtt').read_text(encoding='utf8').count('-->')==8,'chapter count')

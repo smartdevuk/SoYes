@@ -184,6 +184,12 @@ with sync_playwright() as p,site(args.directory) as url:
         mobile.close()
     # An iPad-style, keyboard-free visitor can save a real timing clip.
     tablet=make_page(b,url,1024,768,has_touch=True,is_mobile=True,accept_downloads=True)
+    tablet.goto(url+'/android/')
+    tablet.locator('a[href="/guides/video-sync/#android-youtube"]').first.click()
+    expect(tablet.locator('#android-youtube')).to_be_in_viewport()
+    expect(tablet.locator('#android-youtube')).to_contain_text('Watch in SoYes')
+    expect(tablet.locator('#android-youtube')).to_contain_text('Play on')
+    print('PASS Android in-app YouTube steps and direct guide link')
     tablet.goto(url+'/guides/video-sync/')
     with tablet.expect_download() as event:
         tablet.locator('a[download]').first.click()
