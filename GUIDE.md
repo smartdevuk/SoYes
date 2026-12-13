@@ -2,17 +2,17 @@
 
 ## Install on Windows
 
-Download [SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-0.2.1-x64.exe). The installer and application are unsigned previews. Check the SHA-256 of the download against [SHA256SUMS](downloads/SHA256SUMS). From the download directory in PowerShell, run
+Download [SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-Setup-3.2.0-x64.exe). The installer and application are unsigned. Check the SHA-256 of the download against [SHA256SUMS](downloads/SHA256SUMS). From the download directory in PowerShell, run
 
 ```powershell
-Get-FileHash .\SoYes-Setup-0.2.1-x64.exe -Algorithm SHA256
+Get-FileHash .\SoYes-Setup-3.2.0-x64.exe -Algorithm SHA256
 ```
 
 Close any running copy of SoYes and run Setup. Choose the optional desktop shortcut if you want one. Setup installs for your account in `%LOCALAPPDATA%\Programs\SoYes`. Launch SoYes from Start. Installation does not require an administrator account or change your firewall settings.
 
 SoYes requires Windows 10 or 11 x64 with Microsoft Edge WebView2. If Setup cannot find WebView2, it will offer to open [Microsoft’s download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Install the Evergreen Runtime and run Setup again.
 
-The [portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-0.2.1-windows-x64.zip) contains the same application. Extract the ZIP and launch **SoYes.exe**. Both editions read the same profile, so you can move from portable to installed without reimporting the library.
+The [portable ZIP](https://github.com/smartdevuk/SoYes/raw/refs/heads/main/downloads/SoYes-3.2.0-windows-x64.zip) contains the same application. Extract the ZIP and launch **SoYes.exe**. Both editions read the same profile, so you can move from portable to installed without reimporting the library.
 
 To remove an installed copy, close SoYes and select **SoYes → Uninstall** in Windows Settings under **Apps**. Your music, playlists and profile in `%LOCALAPPDATA%\SoYes` remain available. To remove the portable edition, delete the extracted copy.
 
@@ -57,6 +57,12 @@ Choose **Start sharing** and give each person the correct code. SoYes creates a 
 The room name, current song and selected list are visible to people with a link. The remote can also see upcoming songs from the active queue. The local HTTP connection is unencrypted. Links are secret and disappear from the browser address bar after opening. Refreshing the page requires another scan. Voting uses the device address in memory. People sharing one address share a vote allowance.
 
 The **Sharing** indicator in the top bar takes you back to this session. **End sharing** disables both codes. Closing the desktop app or reaching four hours ends access too. The Sonos queue stays in place. Changes to group membership suspend remote commands. End the link before regrouping or changing networks.
+
+## Check for updates
+
+Open **Settings → Check for updates**. SoYes asks GitHub for the latest public release of this desktop app. You can enable **Check daily while SoYes is open**. This is off by default. A small mint dot beside Settings means a newer release is available. Choose **View** to read the notes and download from GitHub.
+
+You decide when to install. Close SoYes before updating. Checking for a version does not download an installer or send your library, listening history, speaker details or credentials. GitHub receives a normal HTTPS request, including your IP address. An offline check keeps the last known result.
 
 ## Video sync
 

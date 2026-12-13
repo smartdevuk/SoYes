@@ -6,20 +6,22 @@ Free and open source. [MIT licence](LICENSE) for SoYes code. No SoYes account or
 
 **A Windows controller for Sonos and the music on your network.** Pick a room, start a mix and bring in another speaker without leaving your library.
 
-**[Download SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/releases/download/v0.2.1-preview.1/SoYes-Setup-0.2.1-x64.exe)** · [Portable ZIP](https://github.com/smartdevuk/SoYes/releases/download/v0.2.1-preview.1/SoYes-0.2.1-windows-x64.zip) · [Checksums](downloads/SHA256SUMS) · [Setup and troubleshooting](GUIDE.md)
+**[Download SoYes Setup for Windows x64](https://github.com/smartdevuk/SoYes/releases/download/v3.2.0/SoYes-Setup-3.2.0-x64.exe)** · [Portable ZIP](https://github.com/smartdevuk/SoYes/releases/download/v3.2.0/SoYes-3.2.0-windows-x64.zip) · [Checksums](downloads/SHA256SUMS) · [Setup and troubleshooting](GUIDE.md)
 
-The 0.2.1 preview supports Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Setup installs for your Windows account, adds a Start menu shortcut and offers an optional desktop shortcut. The installer and application are unsigned.
+SoYes 3.2.0 supports Windows 10 and 11 x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). Setup installs for your Windows account, adds a Start menu shortcut and offers an optional desktop shortcut. The installer and application are unsigned.
 
 [![SoYes playing After Dark, with two rooms linked, six Quick Play mixes, recently played items and the queue](docs/home.png)](docs/home.png)
 
 ### First listen
 
-1. Close SoYes if it’s already running, open **SoYes-Setup-0.2.1-x64.exe** and select **Install**. For the portable edition, extract the ZIP and open **SoYes.exe**. Both editions use the same settings and index.
+1. Close SoYes if it’s already running, open **SoYes-Setup-3.2.0-x64.exe** and select **Install**. For the portable edition, extract the ZIP and open **SoYes.exe**. Both editions use the same settings and index.
 2. Connect to the same private network as your Sonos system. Allow private network access if Windows prompts. You can also choose **This PC** for local listening.
 3. In **Settings → Add music**, paste a folder that opens in File Explorer, for example `\\NAS\Music`. Choose **Save & scan**. Add audiobooks as a separate folder.
 4. Pick a room, check the volume and click a **Quick Play** mix. Right-click it to preview the selection or save it as a playlist.
 
-## A few things to try in 0.2
+**[Check for updates](GUIDE.md#check-for-updates)** in Settings. Optionally check once a day while SoYes is open. You choose when to install a release.
+
+## A few things to try in 3.2
 
 - **Fit a mix to the time you have.** Pick 20 minutes in Quick Play. SoYes chooses whole songs from your library, shows the total and lets you save the result. See estimated start times in a normal playing queue.
 - **Answer the door.** Press **V** to turn the playing group down for a moment. Press it again to restore just the rooms that still have the quieter levels.
@@ -75,7 +77,7 @@ Adjust bass, treble, balance, loudness, sleep timers, crossfade and alarms. Rena
 
 [![System view showing the selected speaker, sound controls, alarms and library tools](docs/system.png)](docs/system.png)
 
-### What to expect from this preview
+### Testing and compatibility
 
 Screenshots show fictional listening data. Tests include a 95,001-track index, simulated speaker commands, local audio and guest sessions. Windows tests cover the per-user installer, repair and removal on a disposable runner, including profile preservation. The local tests exercise folder scans and audio in Chromium. The installer and app remain unsigned. Real Sonos playback, network shares and room timing still need listening checks.
 

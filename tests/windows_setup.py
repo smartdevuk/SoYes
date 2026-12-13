@@ -50,14 +50,24 @@ class WindowsSetup(unittest.TestCase):
             self.fail('Use a clean test account. An existing SoYes path or registration was found.')
 
         verify(SETUP)
+        previous = ROOT / 'downloads' / 'SoYes-Setup-0.2.0-x64.exe'
+        self.assertEqual(hashlib.sha256(previous.read_bytes()).hexdigest(),
+                         'f0456a1f0450e233b07b5075a002561fb7cb0e4c2f4882bb84e488a7fb25060e')
         profile.mkdir()
         marker = profile / 'setup-test.txt'
         marker.write_text('keep this profile', encoding='ascii')
         try:
+            subprocess.run([previous, '/S'], timeout=90, check=True)
+            self.assertEqual(Path(registered()), app)
+            original = hashlib.sha256((app / 'SoYes.exe').read_bytes()).hexdigest()
             for _ in range(2):
                 proc = subprocess.run([SETUP, '/S'], timeout=90)
                 self.assertEqual(proc.returncode, 0, 'Install failed. Exit code 3 means WebView2 is missing.')
                 self.assertEqual(Path(registered()), app)
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, KEY, 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as entry:
+                    self.assertEqual(winreg.QueryValueEx(entry, 'DisplayVersion')[0], VER)
+                self.assertNotEqual(hashlib.sha256((app / 'SoYes.exe').read_bytes()).hexdigest(), original)
+                self.assertEqual(marker.read_text(encoding='ascii'), 'keep this profile')
                 self.assertTrue((menu / 'SoYes.lnk').is_file())
                 self.assertTrue((menu / 'Getting started.lnk').is_file())
                 self.assertFalse(desktop.exists())

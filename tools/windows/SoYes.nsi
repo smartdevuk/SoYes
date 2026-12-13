@@ -14,7 +14,7 @@ Target amd64-unicode
 !ifndef VERSION
     !error "Pass VERSION with tools/installer.py"
 !endif
-!define LABEL "SoYes ${VERSION} preview"
+!define LABEL "SoYes ${VERSION}"
 !define PROGRAM "$LOCALAPPDATA\Programs\SoYes"
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoYes"
 !define WEBVIEW "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
@@ -40,7 +40,7 @@ VIProductVersion "${VERSION}.0"
 VIAddVersionKey /LANG=1033 "ProductName" "SoYes"
 VIAddVersionKey /LANG=1033 "FileDescription" "SoYes for Windows x64 Setup"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}.0"
-VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION} preview"
+VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "CompanyName" "smartdevuk"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "SoYes contributors"
 
@@ -141,7 +141,7 @@ Section "SoYes and Start menu shortcut" Core
     CreateShortcut "$SMPROGRAMS\SoYes\Getting started.lnk" "$INSTDIR\Getting started.txt"
     IfErrors failed
     WriteRegStr HKCU "${ARP}" "DisplayName" "SoYes"
-    WriteRegStr HKCU "${ARP}" "DisplayVersion" "${VERSION} preview"
+    WriteRegStr HKCU "${ARP}" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "${ARP}" "Publisher" "smartdevuk"
     WriteRegStr HKCU "${ARP}" "DisplayIcon" '"$INSTDIR\SoYes.exe",0'
     WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
