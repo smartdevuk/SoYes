@@ -15,6 +15,21 @@ window.addEventListener('DOMContentLoaded', async () => {
       (b) => !b.disabled && b.textContent.trim() === label,
     )
   const history = []
+  // Simulate an outstanding loopback response during the first resize.
+  // The isolated relay must receive intact batches after the interruption.
+  let stall = false, largest = 0
+  const request = window.fetch.bind(window)
+  window.fetch = async (url, options) => {
+    if (url !== '/api/film.push') return request(url, options)
+    const size = atob(JSON.parse(options.body).audio).length
+    largest = Math.max(largest, size)
+    const response = await request(url, options)
+    if (stall) {
+      stall = false
+      await wait(1450)
+    }
+    return response
+  }
   async function until(condition, reason) {
     for (let i = 0; i < 160; i++) {
       const value = condition()
@@ -69,6 +84,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       const before = await testPlacement()
       history.push(before)
       assert(before.border && before.zoom === startMaximized, 'initial window')
+      stall = startMaximized
       get('.fullButton').click()
       await until(() => get('.fullButton[aria-pressed=true]'), 'no full screen')
       await wait(550)
@@ -93,6 +109,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       )
       await picture(video)
     }
+    assert(largest > 4096 && largest <= 16384, 'soundtrack catch-up batch ' + largest)
+    history.push({ largest })
     get('.moviePlay').click()
     await wait(400)
     video.dispatchEvent(new KeyboardEvent('keydown', { key: '7', bubbles: true, cancelable: true }))
