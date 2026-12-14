@@ -50,9 +50,9 @@ class WindowsSetup(unittest.TestCase):
             self.fail('Use a clean test account. An existing SoYes path or registration was found.')
 
         verify(SETUP)
-        previous = ROOT / 'downloads' / 'SoYes-Setup-3.3.0-x64.exe'
+        previous = ROOT / 'downloads' / 'SoYes-Setup-3.4.0-x64.exe'
         self.assertEqual(hashlib.sha256(previous.read_bytes()).hexdigest(),
-                         '3021a1e1ccc3f1ccb28c154304d9b9f160ffa16203ebca34a2b6996f67ad6b11')
+                         '70bf35cc8595db1c0cb5269e4e79b0b88c5cb38d0335aed0e0bf80307b916d4f')
         profile.mkdir()
         marker = profile / 'setup-test.txt'
         marker.write_text('keep this profile', encoding='ascii')

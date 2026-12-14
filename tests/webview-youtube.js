@@ -89,8 +89,27 @@ window.addEventListener('DOMContentLoaded', async () => {
       await until(() => get('.moviePlay')?.textContent.includes('Pause'), 'audio activation')
     }
     const video = get('.videoSync video')
+    const seconds = () => Number(get('.syncDial.counting .syncReadout span')?.textContent)
+    const initial = await until(() => seconds() > 4 && seconds(), 'sync countdown')
+    check(initial <= 5.4 && video.paused, 'delay starts before picture')
+    await pause(400)
+    check(seconds() < initial - 0.15, 'countdown advances')
     await until(() => video.currentTime > (window.liveVideoTest ? 0.8 : 2.6), 'moving picture')
     const elapsed = video.currentTime
+    check(!get('.syncDial.counting'), 'counter left on picture')
+    if (!window.liveVideoTest) {
+      video.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '4', bubbles: true, cancelable: true }),
+      )
+      await until(
+        () => seconds() > 4 && video.paused && Math.abs(video.currentTime - 8) < 0.15,
+        'seek countdown',
+      )
+      await until(
+        () => !get('.syncDial.counting') && !video.paused && video.currentTime > 8.4,
+        'play after seek',
+      )
+    }
     get('.moviePlay').click()
     await until(() => get('.moviePlay').textContent.trim() === 'Play', 'Pause')
     video.dispatchEvent(new KeyboardEvent('keydown', { key: '5', bubbles: true, cancelable: true }))
@@ -108,14 +127,14 @@ window.addEventListener('DOMContentLoaded', async () => {
     )
     await until(() => get('.fullButton[aria-pressed=false]'), 'window restore')
     const delay = get('.syncAdjust input')
-    check(delay.max === '3000', 'delay bound')
+    check(delay.max === '7000', 'delay bound')
     get('.syncAdjust .btn').click()
     await until(() => get('.cue h2')?.textContent === 'Measure speaker delay', 'Measure')
     get('.videoSync button[aria-label="Close video"]').click()
     await until(() => !get('.videoSync') && get('.ytChoice'), 'return to results')
     check(!errors.length, 'UI error')
     check(opened === 1 && pushed > 5, 'missing audio')
-    testDone(JSON.stringify({ ok: true, elapsed, pushed, activation: enabled !== true }))
+    testDone(JSON.stringify({ ok: true, initial, elapsed, pushed, activation: enabled !== true }))
   } catch (e) {
     const media = (el) =>
       el && [el.currentTime, el.readyState, el.paused, el.seeking, el.error?.code]

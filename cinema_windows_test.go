@@ -40,7 +40,7 @@ func exerciseWebView(t *testing.T, online bool) {
 		"film.push": `{"id":"test","ready":true}`,
 	}
 	if online {
-		api["load"] = `{"last":"room","pictureDelay":{"room":1800}}`
+		api["load"] = `{"last":"room","pictureDelay":{"room":1800},"webPictureDelay":{"room":5400}}`
 	}
 	api["rooms"] = api["discover"]
 	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

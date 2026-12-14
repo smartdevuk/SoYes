@@ -5,6 +5,7 @@ python3 tests/site.py [site] [--webkit] [--axe path/to/axe.min.js]
 import argparse
 from pathlib import Path
 import os
+import re
 from playwright.sync_api import sync_playwright, expect
 from site_server import site
 
@@ -206,6 +207,17 @@ with sync_playwright() as p,site(args.directory) as url:
             expect(guide).to_contain_text(text)
     print('PASS direct links to in-app YouTube instructions on all five platforms')
     tablet.goto(url+'/guides/video-sync/')
+    expect(tablet.locator('#format')).to_contain_text('Syncing with Sonos')
+    for section in ('#youtube-timing', '#browser'):
+        expect(tablet.locator(section)).to_contain_text('7 seconds')
+    expect(tablet.locator('#youtube-timing')).to_contain_text('5400 ms')
+    countdown=tablet.locator('.shot-link[href*="desktop-film.webp"]')
+    countdown.click()
+    expect(tablet.locator('#fullshot img')).to_be_visible()
+    expect(tablet.locator('#fullshot img')).to_have_attribute('alt',re.compile('counting down'))
+    tablet.keyboard.press('Escape')
+    expect(tablet.locator('#fullshot')).to_be_hidden()
+    print('PASS video countdown, long delay and calibration instructions')
     with tablet.expect_download() as event:
         tablet.locator('a[download]').first.click()
     sample=event.value

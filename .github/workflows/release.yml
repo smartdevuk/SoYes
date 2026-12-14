@@ -2,7 +2,7 @@ name: Windows release checks
 on:
   workflow_dispatch:
   push:
-    branches: [build/release-3.4]
+    branches: [build/release-3.5]
 
 permissions:
   contents: read
@@ -52,5 +52,5 @@ jobs:
             $file = if ($name -eq 'SoYes.exe') { "out/portable/$name" } else { "downloads/$name" }
             if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $sum) { throw "Digest mismatch for $name" }
           }
-      - name: Test upgrade from 3.3.0, repair and uninstall in the disposable runner
+      - name: Test upgrade from 3.4.0, repair and uninstall in the disposable runner
         run: python tests/windows_setup.py -v
