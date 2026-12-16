@@ -19,7 +19,7 @@ docs = {}
 errors = []
 releases = set()
 version = json.loads((repo/'package.json').read_text(encoding='utf8'))['version']
-android_version = '3.6.0'
+android_version = '3.6.1'
 expected = {
     'SoYes': [f'SoYes-Setup-{version}-x64.exe', f'SoYes-{version}-windows-x64.zip'],
     'Wave': [f'SoYes-{android_version}.apk'],
@@ -134,9 +134,11 @@ for page in ('/', '/android/'):
     badge = doc.xpath('//*[@class="version"]/text()' if page == '/android/' else
                       '//*[@id="android"]//*[@class="version"]/text()')
     validate(badge == ['v'+android_version], (page, 'Android version badge', badge))
-podcasts = docs['/guides/podcasts/'].get_element_by_id('jump-to').text_content()
-for control in ('Start at','Halfway','Play from here','Jump to'):
+podcasts = docs['/guides/podcasts/'].get_element_by_id('playback').text_content()
+for control in ('Now playing','progress bar','Episode notes'):
     validate(control in podcasts, ('missing podcast control', control))
+for retired in ('Start at','Halfway','Play from here','Jump to','Open player'):
+    validate(retired not in podcasts, ('retired podcast control', retired))
 validate(docs['/'].xpath('//*[@id="qr"]//a/@href') == ['/android/'], 'QR panel should open the Android download page')
 for key in ('android-youtube','windows-youtube'):
     guide = video.get_element_by_id(key).text_content()
