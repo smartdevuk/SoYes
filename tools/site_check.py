@@ -19,13 +19,14 @@ docs = {}
 errors = []
 releases = set()
 version = json.loads((repo/'package.json').read_text(encoding='utf8'))['version']
+android_version = '3.6.0'
 expected = {
     'SoYes': [f'SoYes-Setup-{version}-x64.exe', f'SoYes-{version}-windows-x64.zip'],
-    'Wave': [f'SoYes-{version}.apk'],
+    'Wave': [f'SoYes-{android_version}.apk'],
     'SoYes-Mac': [f'SoYes-{version}-mac-universal.pkg'],
     'SoYes-Linux': [f'soyes_{version}_{arch}.deb' for arch in ('amd64','arm64')],
 }
-current = {f'https://github.com/smartdevuk/{project}/releases/download/v{version}/{asset}'
+current = {f'https://github.com/smartdevuk/{project}/releases/download/v{android_version if project == "Wave" else version}/{asset}'
            for project, packages in expected.items() for asset in [*packages, 'SHA256SUMS']}
 refs = set()
 links = []
@@ -97,7 +98,9 @@ for file in root.rglob('index.html'):
             for link in node.get('itemListElement', []):
                 links.append((page,link['item']))
             if node.get('@type') == 'SoftwareApplication':
-                validate(node.get('softwareVersion') == version, (page,'outdated application metadata'))
+                # The homepage represents multiple apps with independent releases.
+                release = None if page == '/' else android_version if page == '/android/' else version
+                validate(node.get('softwareVersion') == release, (page,'outdated application metadata'))
                 validate(node.get("isAccessibleForFree") is True, (page,'free software'))
                 for link in node.get('downloadUrl',[]):
                     validate(link in doc.xpath('//a/@href'), (page,'missing download',link))
@@ -123,11 +126,17 @@ for page, doc in docs.items():
         validate(s.get('data-src','').split('?')[0] == '/assets/'+s.get('data-slide')+'.webp', (page, 'incorrect screenshot URL'))
 validate(len(docs['/'].xpath('//*[@data-screen]'))==3,'device count')
 validate(releases == current, ('unexpected downloads',sorted(releases ^ current)))
-apk = f'https://github.com/smartdevuk/Wave/releases/download/v{version}/SoYes-{version}.apk'
+apk = f'https://github.com/smartdevuk/Wave/releases/download/v{android_version}/SoYes-{android_version}.apk'
 for page in ('/', '/android/'):
     doc = docs[page]
     validate(doc.xpath('//a[@data-file="apk" or contains(@href,".apk")]/@href') == [apk],
              (page, 'offer exactly one current Android APK'))
+    badge = doc.xpath('//*[@class="version"]/text()' if page == '/android/' else
+                      '//*[@id="android"]//*[@class="version"]/text()')
+    validate(badge == ['v'+android_version], (page, 'Android version badge', badge))
+podcasts = docs['/guides/podcasts/'].get_element_by_id('jump-to').text_content()
+for control in ('Start at','Halfway','Play from here','Jump to'):
+    validate(control in podcasts, ('missing podcast control', control))
 validate(docs['/'].xpath('//*[@id="qr"]//a/@href') == ['/android/'], 'QR panel should open the Android download page')
 for key in ('android-youtube','windows-youtube'):
     guide = video.get_element_by_id(key).text_content()

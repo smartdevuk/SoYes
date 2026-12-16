@@ -80,7 +80,7 @@ def page_layout(w,url):
         for width in (1680,1366,1180,1024,912,820,768,741,740,600,430,390,360,320):
             w.set_viewport_size({'width':width,'height':844})
             no_overflow(w,path or 'home')
-        if path in ('', 'guides/video-sync/', 'guides/tablet-remote/', 'android/'):
+        if path in ('', 'guides/video-sync/', 'guides/podcasts/', 'guides/tablet-remote/', 'android/'):
             check_accessibility(w, (path or 'home')+' phone')
         if w.locator('.shot-link').count():
             w.locator('.shot-link').first.click()
@@ -196,8 +196,20 @@ with sync_playwright() as p,site(args.directory) as url:
     expect(home_apk).to_have_url(url+'/android/')
     expect(home_apk.locator('a[data-file="apk"]')).to_have_count(1)
     expect(home_apk.locator('a[data-file="apk"]')).to_have_attribute('href',apk_link)
+    home_apk.locator('a[href="/guides/podcasts/#jump-to"]').click()
+    expect(home_apk.locator('#jump-to')).to_be_in_viewport()
+    expect(home_apk.locator('#jump-to')).to_contain_text('Play from here')
     home_apk.close()
     print('PASS Android QR destination and single matching APK on both pages')
+    tablet.goto(url+'/guides/podcasts/')
+    jump=tablet.locator('a.shot-link[href*="android-podcast-jump.webp"]')
+    jump.click()
+    expect(tablet.locator('#fullshot')).to_be_visible()
+    image=tablet.locator('#fullshot img')
+    expect(image).to_have_attribute('src',url+jump.get_attribute('href'))
+    image.evaluate('img=>img.decode()')
+    expect(image).to_have_js_property('naturalWidth',930)
+    print('PASS Android Jump to guide link and time picker screenshot')
     for page,target in [('android','android-youtube'),('windows','windows-youtube'),('mac','youtube'),('linux','youtube'),('chromebook','youtube')]:
         tablet.goto(f'{url}/{page}/')
         tablet.locator(f'a[href="/guides/video-sync/#{target}"]').first.click()

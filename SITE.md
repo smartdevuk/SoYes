@@ -25,6 +25,7 @@ Set `CHROME_BIN` to use an installed Chromium browser. Pass `--axe /path/to/axe.
 
 ## Changing the site
 
+- The desktop version comes from `package.json`. Update `android_version` in `tools/site_check.py` for an Android release. The homepage lists a version per platform, and each platform page uses its own version in the structured data.
 - Offer one current APK on the homepage and Android page. The QR code opens https://soyes.app/android/ so the next release uses the same code. Keep alt text and version numbers in step with the corresponding download, screenshot and structured data. The gallery uses WebP images made from the app’s own sample rooms. Never publish a real sharing code. The screenshots here use demonstration links.
 - The selector in [mix.js](site/mix.js) begins with [the same source as the desktop app](ui/timedMix.mjs). After changing it, update both copies and test the sample queue.
 - [The sync clip](docs/SoYes-Sync-Check.mp4) is generated with [these instructions](BUILD.md#regenerate-the-20-second-sync-check). Keep a byte-for-byte copy under `site/assets`.
